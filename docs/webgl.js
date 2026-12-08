@@ -83,14 +83,18 @@
       );
       float n = fbm(p * 1.8 + q * 1.4 - m);
 
-      vec3 obsidian = vec3(0.024, 0.028, 0.042);
-      vec3 emerald = vec3(0.05, 0.62, 0.45);
-      vec3 teal = vec3(0.08, 0.52, 0.66);
+      vec3 obsidian = vec3(0.022, 0.028, 0.045);
+      vec3 emerald = vec3(0.06, 0.82, 0.52);
+      vec3 teal = vec3(0.08, 0.68, 0.82);
       vec3 glow = mix(emerald, teal, clamp(u_scroll, 0.0, 1.0));
 
-      vec3 col = obsidian + glow * smoothstep(0.32, 0.82, n) * 0.27;
-      col += glow * exp(-length(p - m * 1.2) * 2.5) * 0.16;
-      col *= mix(0.45, 1.0, smoothstep(1.38, 0.24, length(p)));
+      float cloud1 = smoothstep(0.28, 0.72, n);
+      float cloud2 = smoothstep(0.35, 0.78, fbm(p * 2.4 - q * 1.1 + vec2(t * 0.5, 0.0)));
+      vec3 col = obsidian;
+      col += glow * cloud1 * 0.52;
+      col += vec3(0.18, 0.96, 0.68) * cloud2 * 0.22;
+      col += glow * exp(-length(p - m * 1.2) * 2.2) * 0.24;
+      col *= mix(0.55, 1.0, smoothstep(1.45, 0.2, length(p)));
 
       gl_FragColor = vec4(col, 1.0);
     }`
