@@ -16,6 +16,7 @@
 }
 
 html {
+  background: var(--bg);
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: rgba(16, 185, 129, 0.55) #06070a;
@@ -41,7 +42,7 @@ html {
 
 body {
   font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  background: var(--bg);
+  background: transparent;
   color: var(--text);
   overflow-x: hidden;
   line-height: 1.55;
@@ -52,16 +53,21 @@ body {
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: -2;
+  z-index: 0;
   pointer-events: none;
 }
 
 .noise-overlay {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   pointer-events: none;
   background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08), transparent 55%);
+}
+
+main {
+  position: relative;
+  z-index: 2;
 }
 
 .container {
