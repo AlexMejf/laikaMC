@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, PackagePlus } from "lucide-react";
+import { Download, PackagePlus, Plus } from "lucide-react";
 import { ConfigCodeModal } from "../components/ConfigCodeModal";
-import { CreateInstanceForm } from "../components/CreateInstanceForm";
+import { CreateInstanceWizardModal } from "../components/CreateInstanceWizardModal";
 import { EditInstanceModal } from "../components/EditInstanceModal";
 import { InstanceCard } from "../components/InstanceCard";
 import { ModListPanel } from "../components/ModListPanel";
@@ -10,7 +10,6 @@ import { tauriApi } from "../services/tauri";
 import type {
   InstanceConfig,
   LauncherSettings,
-  LoaderType,
   VersionManifest,
 } from "../types/launcher";
 
@@ -30,13 +29,7 @@ export function Instances({
   onSetActive,
 }: InstancesProps) {
   const [manifest, setManifest] = useState<VersionManifest | null>(null);
-  const [showSnapshots, setShowSnapshots] = useState(false);
-  const [name, setName] = useState("");
-  const [mcVersion, setMcVersion] = useState("");
-  const [loaderType, setLoaderType] = useState<LoaderType>("vanilla");
-  const [loaderVersions, setLoaderVersions] = useState<string[]>([]);
-  const [loaderVersion, setLoaderVersion] = useState("");
-  const [creating, setCreating] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(activeInstanceId);
   const [modalMode, setModalMode] = useState<"export" | "import" | null>(null);
   const [editingInstance, setEditingInstance] = useState<InstanceConfig | null>(null);
@@ -49,75 +42,12 @@ export function Instances({
   useEffect(() => {
     tauriApi
       .getMinecraftVersions(false)
-      .then((m) => {
-        setManifest(m);
-        setMcVersion(m.latest.release);
-      })
+      .then((m) => setManifest(m))
       .catch((err) => setError(String(err)));
   }, []);
 
-  useEffect(() => {
-    if (loaderType === "fabric" && mcVersion) {
-      tauriApi
-        .getFabricVersions(mcVersion)
-        .then((list) => {
-          setLoaderVersions(list.map((l) => l.version));
-          const stable = list.find((l) => l.stable) ?? list[0];
-          setLoaderVersion(stable?.version ?? "");
-        })
-        .catch(() => setLoaderVersions([]));
-    } else if (loaderType === "neoforge" && mcVersion) {
-      tauriApi
-        .getNeoforgeVersions(mcVersion)
-        .then((list) => {
-          setLoaderVersions(list);
-          setLoaderVersion(list[0] ?? "");
-        })
-        .catch(() => setLoaderVersions([]));
-    } else if (loaderType === "forge" && mcVersion) {
-      tauriApi
-        .getForgeVersions(mcVersion)
-        .then((list) => {
-          setLoaderVersions(list);
-          setLoaderVersion(list[0] ?? "");
-        })
-        .catch(() => setLoaderVersions([]));
-    } else if (loaderType === "horizon") {
-      setMcVersion("26.3");
-      setLoaderVersions(["nightly"]);
-      setLoaderVersion("nightly");
-    } else {
-      setLoaderVersions([]);
-      setLoaderVersion("");
-    }
-  }, [loaderType, mcVersion]);
-
   const selectedInstance =
     instances.find((i) => i.id === selectedId) ?? instances[0] ?? null;
-
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !mcVersion) return;
-    setCreating(true);
-    setError(null);
-    try {
-      const created = await tauriApi.createInstance({
-        name: name.trim(),
-        mcVersion: loaderType === "horizon" ? "26.3" : mcVersion,
-        loaderType,
-        loaderVersion: loaderType === "vanilla" ? null : loaderVersion || null,
-        minRamMb: settings.defaultMinRamMb,
-        maxRamMb: settings.defaultMaxRamMb,
-      });
-      setName("");
-      setSelectedId(created.id);
-      await onRefresh();
-    } catch (err) {
-      setError(String(err));
-    } finally {
-      setCreating(false);
-    }
-  };
 
   const handleExport = async (instanceId: string) => {
     setError(null);
@@ -235,7 +165,15 @@ export function Instances({
             {t(language, "instances.subtitle")}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setWizardOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-400"
+          >
+            <Plus className="h-4 w-4" />
+            {t(language, "instances.newInstance")}
+          </button>
           <input
             ref={mrpackInputRef}
             type="file"
@@ -270,24 +208,6 @@ export function Instances({
           {error}
         </div>
       )}
-
-      <CreateInstanceForm
-        language={language}
-        manifest={manifest}
-        name={name}
-        mcVersion={mcVersion}
-        showSnapshots={showSnapshots}
-        loaderType={loaderType}
-        loaderVersions={loaderVersions}
-        loaderVersion={loaderVersion}
-        creating={creating}
-        onNameChange={setName}
-        onMcVersionChange={setMcVersion}
-        onShowSnapshotsChange={setShowSnapshots}
-        onLoaderTypeChange={setLoaderType}
-        onLoaderVersionChange={setLoaderVersion}
-        onSubmit={handleCreate}
-      />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="flex min-h-0 flex-col gap-2.5">
@@ -333,6 +253,18 @@ export function Instances({
           onUpdateMods={handleUpdateMods}
         />
       </div>
+
+      {wizardOpen && (
+        <CreateInstanceWizardModal
+          manifest={manifest}
+          settings={settings}
+          onClose={() => setWizardOpen(false)}
+          onCreated={async (created) => {
+            setSelectedId(created.id);
+            await onRefresh();
+          }}
+        />
+      )}
 
       {editingInstance && (
         <EditInstanceModal
