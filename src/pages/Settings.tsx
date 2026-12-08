@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, Save } from "lucide-react";
+import { Check, Globe, RefreshCw, Save } from "lucide-react";
+import { LanguageFlagIcon } from "../components/LanguageFlagIcon";
+import { LANGUAGE_META, normalizeLanguage, t } from "../i18n";
 import { tauriApi } from "../services/tauri";
-import type { JavaInstallation, LauncherSettings } from "../types/launcher";
+import type {
+  JavaInstallation,
+  LauncherLanguage,
+  LauncherSettings,
+} from "../types/launcher";
 
 interface SettingsProps {
   settings: LauncherSettings;
@@ -15,6 +21,18 @@ export function Settings({ settings, onSave }: SettingsProps) {
   const [detecting, setDetecting] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const language = normalizeLanguage(draft.language);
+
+  const handleLanguageChange = async (nextLang: LauncherLanguage) => {
+    const nextDraft = { ...draft, language: nextLang };
+    setDraft(nextDraft);
+    setError(null);
+    try {
+      await onSave(nextDraft);
+    } catch (err) {
+      setError(String(err));
+    }
+  };
 
   useEffect(() => {
     setDraft(settings);
@@ -49,7 +67,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
     setSavedMsg(null);
     try {
       await onSave(draft);
-      setSavedMsg("Settings saved successfully.");
+      setSavedMsg(t(language, "settings.saved"));
     } catch (err) {
       setError(String(err));
     }
@@ -59,26 +77,69 @@ export function Settings({ settings, onSave }: SettingsProps) {
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
       <header className="pb-1">
         <h2 className="text-2xl font-bold tracking-tight text-white">
-          Settings
+          {t(language, "settings.title")}
         </h2>
         <p className="mt-1 text-sm text-zinc-300">
-          Configure default RAM, Java runtime, and Offline Mode.
+          {t(language, "settings.subtitle")}
         </p>
       </header>
 
       <form onSubmit={handleSubmit} className="space-y-5">
+        <section className="glass-panel space-y-3 rounded-2xl p-5">
+          <div className="flex items-center gap-2">
+            <Globe className="h-4 w-4 text-emerald-400" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              {t(language, "settings.language")}
+            </h3>
+          </div>
+          <p className="text-xs text-zinc-400">
+            {t(language, "settings.languageDesc")}
+          </p>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {LANGUAGE_META.map((opt) => {
+              const active = language === opt.code;
+              return (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => void handleLanguageChange(opt.code)}
+                  className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                    active
+                      ? "border-emerald-400/70 bg-emerald-500/15 text-white shadow-md shadow-emerald-500/10"
+                      : "border-white/10 bg-zinc-950/50 text-zinc-300 hover:border-white/25 hover:bg-white/5"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <LanguageFlagIcon language={opt.code} />
+                    <div>
+                      <span className="block text-sm font-semibold leading-tight">
+                        {opt.nativeName}
+                      </span>
+                      <span className="text-[11px] text-zinc-400">
+                        {opt.label}
+                      </span>
+                    </div>
+                  </div>
+                  {active && (
+                    <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Launch Behavior
+            {t(language, "settings.launchBehavior")}
           </h3>
           <label className="flex items-center justify-between gap-4">
             <div>
               <span className="block text-sm font-semibold text-white">
-                Hide to system tray when launching Minecraft
+                {t(language, "settings.hideOnLaunch")}
               </span>
               <span className="text-xs text-zinc-400">
-                Keeps LaikaMC running in the background and automatically
-                restores the window when the game closes.
+                {t(language, "settings.hideOnLaunchDesc")}
               </span>
             </div>
             <input
@@ -94,16 +155,15 @@ export function Settings({ settings, onSave }: SettingsProps) {
 
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Authentication
+            {t(language, "settings.auth")}
           </h3>
           <label className="flex items-center justify-between gap-4">
             <div>
               <span className="block text-sm font-semibold text-white">
-                Offline Mode (Local)
+                {t(language, "settings.offlineMode")}
               </span>
               <span className="text-xs text-zinc-400">
-                Generates a deterministic UUID v3 without requiring a Microsoft
-                account.
+                {t(language, "settings.offlineModeDesc")}
               </span>
             </div>
             <input
@@ -119,7 +179,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
           {draft.offlineMode && (
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
-                Offline Username (3–16 characters)
+                {t(language, "settings.offlineUser")}
               </label>
               <input
                 type="text"
@@ -137,21 +197,20 @@ export function Settings({ settings, onSave }: SettingsProps) {
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              JVM Memory
+              {t(language, "settings.jvmMemory")}
             </h3>
             <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
-              System RAM: {(systemRamMb / 1024).toFixed(1)} GB
+              {t(language, "settings.systemRam")}: {(systemRamMb / 1024).toFixed(1)} GB
             </span>
           </div>
 
           <label className="flex items-center justify-between gap-4">
             <div>
               <span className="block text-sm font-semibold text-white">
-                Manually limit JVM memory
+                {t(language, "settings.manualRam")}
               </span>
               <span className="text-xs text-zinc-400">
-                Disabled by default so Java manages memory automatically based
-                on your hardware.
+                {t(language, "settings.manualRamDesc")}
               </span>
             </div>
             <input
@@ -168,7 +227,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
             <div className="space-y-4 border-t border-white/10 pt-4">
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-zinc-300">Minimum RAM (-Xms)</span>
+                  <span className="text-zinc-300">{t(language, "settings.minRam")}</span>
                   <span className="font-mono font-semibold text-emerald-300">
                     {formatRam(Math.min(draft.defaultMinRamMb, maxSliderMb))}
                   </span>
@@ -193,7 +252,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-zinc-300">Maximum RAM (-Xmx)</span>
+                  <span className="text-zinc-300">{t(language, "settings.maxRam")}</span>
                   <span className="font-mono font-semibold text-emerald-300">
                     {formatRam(Math.min(draft.defaultMaxRamMb, maxSliderMb))}
                   </span>
@@ -222,7 +281,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              Java Runtime
+              {t(language, "settings.javaRuntime")}
             </h3>
             <button
               type="button"
@@ -231,14 +290,15 @@ export function Settings({ settings, onSave }: SettingsProps) {
               className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1 text-xs text-zinc-200 hover:border-emerald-400/60"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              {detecting ? "Scanning..." : "Detect"}
+              {detecting
+                ? t(language, "settings.scanning")
+                : t(language, "settings.detect")}
             </button>
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs text-zinc-300">
-              Custom Java path (leave empty for automatic detection / download
-              via Adoptium)
+              {t(language, "settings.javaPathLabel")}
             </label>
             <input
               type="text"
@@ -249,7 +309,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
                   javaPathOverride: e.target.value.trim() || null,
                 })
               }
-              placeholder="Automatic (recommended)"
+              placeholder={t(language, "settings.javaAutoPlaceholder")}
               className="w-full rounded-xl border border-white/15 bg-zinc-950/70 px-3 py-2 font-mono text-xs text-white"
             />
           </div>
@@ -277,7 +337,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
                     }
                     className="shrink-0 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] text-zinc-200 hover:border-emerald-400/60"
                   >
-                    Use
+                    {t(language, "settings.use")}
                   </button>
                 </div>
               ))}
@@ -302,7 +362,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
             className="flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
           >
             <Save className="h-4 w-4" />
-            Save Settings
+            {t(language, "settings.save")}
           </button>
         </div>
       </form>

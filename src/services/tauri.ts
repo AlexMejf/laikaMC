@@ -47,6 +47,13 @@ export const tauriApi = {
   removeMod: (instanceId: string, projectId: string) =>
     invoke<InstanceConfig>("remove_mod", { instanceId, projectId }),
 
+  importLocalMod: (params: {
+    instanceId: string;
+    fileName: string;
+    projectType: string;
+    dataBase64: string;
+  }) => invoke<InstanceConfig>("import_local_mod", params),
+
   getSettings: () => invoke<LauncherSettings>("get_settings"),
 
   saveSettings: (settings: LauncherSettings) =>

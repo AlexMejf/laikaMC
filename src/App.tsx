@@ -3,6 +3,7 @@ import bgWallpaper from "./assets/bg.webp";
 import { ProfileModal } from "./components/ProfileModal";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
+import { normalizeLanguage } from "./i18n";
 import { Home } from "./pages/Home";
 import { Instances } from "./pages/Instances";
 import { ModrinthPage } from "./pages/ModrinthPage";
@@ -29,6 +30,7 @@ const DEFAULT_SETTINGS: LauncherSettings = {
   elybySession: null,
   microsoftSession: null,
   microsoftClientId: null,
+  language: "en",
 };
 
 export function App() {
@@ -81,6 +83,7 @@ export function App() {
     instances.find((i) => i.id === settings.activeInstanceId) ??
     instances[0] ??
     null;
+  const language = normalizeLanguage(settings.language);
 
   const handleSaveSettings = async (updated: LauncherSettings) => {
     const saved = await tauriApi.saveSettings(updated);
@@ -120,11 +123,22 @@ export function App() {
         <TitleBar />
 
         <div className="flex flex-1 overflow-hidden">
-          <Sidebar activeTab={activeTab} onSelect={setActiveTab} />
+          <Sidebar
+            activeTab={activeTab}
+            language={language}
+            onSelect={setActiveTab}
+          />
 
-          <main className="flex-1 overflow-y-auto p-6">
+          <main
+            className={
+              activeTab === "instances"
+                ? "min-h-0 flex-1 overflow-hidden p-6"
+                : "flex-1 overflow-y-auto p-6"
+            }
+          >
             {activeTab === "home" && (
               <Home
+                language={language}
                 instances={instances}
                 activeInstance={activeInstance}
                 username={

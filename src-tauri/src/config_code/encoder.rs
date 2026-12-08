@@ -32,7 +32,7 @@ pub async fn build_payload_from_instance(
     let mods = instance
         .installed_mods
         .iter()
-        .filter(|m| m.enabled)
+        .filter(|m| m.enabled && !m.is_local)
         .map(|m| ConfigModEntry {
             p: m.project_id.clone(),
             ver: m.version_id.clone(),

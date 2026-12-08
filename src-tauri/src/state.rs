@@ -33,6 +33,8 @@ pub struct InstalledMod {
     pub file_name: String,
     pub project_type: String,
     pub enabled: bool,
+    #[serde(default)]
+    pub is_local: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -72,10 +74,16 @@ pub struct LauncherSettings {
     pub microsoft_session: Option<MicrosoftSession>,
     #[serde(default)]
     pub microsoft_client_id: Option<String>,
+    #[serde(default = "default_language")]
+    pub language: String,
 }
 
 fn default_true() -> bool {
     true
+}
+
+fn default_language() -> String {
+    "en".to_string()
 }
 
 impl Default for LauncherSettings {
@@ -94,6 +102,7 @@ impl Default for LauncherSettings {
             elyby_session: None,
             microsoft_session: None,
             microsoft_client_id: None,
+            language: default_language(),
         }
     }
 }

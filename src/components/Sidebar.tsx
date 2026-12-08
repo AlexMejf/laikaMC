@@ -1,23 +1,25 @@
 import { Boxes, Compass, Home, Settings } from "lucide-react";
-import type { NavTab } from "../types/launcher";
+import { t } from "../i18n";
+import type { LauncherLanguage, NavTab } from "../types/launcher";
 
 interface SidebarProps {
   activeTab: NavTab;
+  language: LauncherLanguage;
   onSelect: (tab: NavTab) => void;
 }
 
-const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof Home }> = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "instances", label: "Instances", icon: Boxes },
-  { id: "modrinth", label: "Explore", icon: Compass },
-  { id: "settings", label: "Settings", icon: Settings },
+const NAV_ITEMS: Array<{ id: NavTab; labelKey: string; icon: typeof Home }> = [
+  { id: "home", labelKey: "nav.home", icon: Home },
+  { id: "instances", labelKey: "nav.instances", icon: Boxes },
+  { id: "modrinth", labelKey: "nav.explore", icon: Compass },
+  { id: "settings", labelKey: "nav.settings", icon: Settings },
 ];
 
-export function Sidebar({ activeTab, onSelect }: SidebarProps) {
+export function Sidebar({ activeTab, language, onSelect }: SidebarProps) {
   return (
     <aside className="flex w-52 shrink-0 flex-col border-r border-white/10 bg-zinc-950/50 backdrop-blur-2xl">
       <nav className="flex flex-1 flex-col gap-1.5 p-3">
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ id, labelKey, icon: Icon }) => {
           const isActive = activeTab === id;
           return (
             <button
@@ -31,7 +33,7 @@ export function Sidebar({ activeTab, onSelect }: SidebarProps) {
               }`}
             >
               <Icon className="h-4 w-4" />
-              <span>{label}</span>
+              <span>{t(language, labelKey)}</span>
             </button>
           );
         })}

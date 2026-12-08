@@ -114,6 +114,7 @@ pub async fn install_modrinth_project(
             file_name: safe_filename,
             project_type: project.project_type.clone(),
             enabled: true,
+            is_local: false,
         };
 
         instance

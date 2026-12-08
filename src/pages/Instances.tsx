@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { ConfigCodeModal } from "../components/ConfigCodeModal";
 import { GlassSelect } from "../components/GlassSelect";
 import { InstanceCard } from "../components/InstanceCard";
+import { ModListPanel } from "../components/ModListPanel";
+import { normalizeLanguage, t } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type {
   InstanceConfig,
@@ -38,6 +40,7 @@ export function Instances({
   const [modalMode, setModalMode] = useState<"export" | "import" | null>(null);
   const [exportedCode, setExportedCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const language = normalizeLanguage(settings.language);
 
   useEffect(() => {
     tauriApi
@@ -150,15 +153,46 @@ export function Instances({
     }
   };
 
+  const fileToBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = typeof reader.result === "string" ? reader.result : "";
+        const idx = result.indexOf(",");
+        resolve(idx >= 0 ? result.slice(idx + 1) : result);
+      };
+      reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+      reader.readAsDataURL(file);
+    });
+
+  const handleUploadLocalMods = async (files: FileList) => {
+    if (!selectedInstance) return;
+    setError(null);
+    try {
+      for (const file of Array.from(files)) {
+        const dataBase64 = await fileToBase64(file);
+        await tauriApi.importLocalMod({
+          instanceId: selectedInstance.id,
+          fileName: file.name,
+          projectType: "auto",
+          dataBase64,
+        });
+      }
+      await onRefresh();
+    } catch (err) {
+      setError(String(err));
+    }
+  };
+
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5">
-      <header className="flex items-center justify-between pb-1">
+    <div className="mx-auto flex h-full max-w-5xl flex-col gap-4 overflow-hidden">
+      <header className="flex shrink-0 items-center justify-between pb-1">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-white">
-            Instances
+            {t(language, "instances.title")}
           </h2>
           <p className="mt-1 text-sm text-zinc-300">
-            Create isolated profiles per version and manage mods or CFG1 codes.
+            {t(language, "instances.subtitle")}
           </p>
         </div>
         <button
@@ -167,23 +201,23 @@ export function Instances({
           className="glass-panel flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white transition-all hover:border-emerald-400/60 hover:bg-white/10"
         >
           <Download className="h-4 w-4 text-emerald-400" />
-          Import CFG1 Code
+          {t(language, "instances.importCfg")}
         </button>
       </header>
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-950/60 p-3 text-xs text-red-200 backdrop-blur-md">
+        <div className="shrink-0 rounded-xl border border-red-500/40 bg-red-950/60 p-3 text-xs text-red-200 backdrop-blur-md">
           {error}
         </div>
       )}
 
       <form
         onSubmit={handleCreate}
-        className="glass-panel grid grid-cols-1 gap-3 rounded-2xl p-4 md:grid-cols-12"
+        className="glass-panel grid shrink-0 grid-cols-1 gap-3 rounded-2xl p-4 md:grid-cols-12"
       >
         <div className="md:col-span-3">
           <label className="mb-1 block text-xs font-semibold text-zinc-300">
-            Name
+            {t(language, "instances.name")}
           </label>
           <input
             type="text"
@@ -198,7 +232,7 @@ export function Instances({
         <div className="md:col-span-3">
           <div className="mb-1 flex items-center justify-between">
             <label className="text-xs font-semibold text-zinc-300">
-              MC Version
+              {t(language, "instances.mcVersion")}
             </label>
             {loaderType !== "horizon" && (
               <label className="flex items-center gap-1 text-[11px] text-zinc-400">
@@ -208,7 +242,7 @@ export function Instances({
                   onChange={(e) => setShowSnapshots(e.target.checked)}
                   className="accent-emerald-500"
                 />
-                Snapshots
+                {t(language, "instances.snapshots")}
               </label>
             )}
           </div>
@@ -236,7 +270,7 @@ export function Instances({
 
         <div className="md:col-span-2">
           <label className="mb-1 block text-xs font-semibold text-zinc-300">
-            Loader
+            {t(language, "instances.loader")}
           </label>
           <GlassSelect
             value={loaderType}
@@ -258,7 +292,7 @@ export function Instances({
 
         <div className="md:col-span-2">
           <label className="mb-1 block text-xs font-semibold text-zinc-300">
-            Loader Version
+            {t(language, "instances.loaderVersion")}
           </label>
           {loaderType === "fabric" || loaderType === "neoforge" ? (
             <GlassSelect
@@ -289,29 +323,28 @@ export function Instances({
             className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:opacity-40"
           >
             <Plus className="h-4 w-4" />
-            Create
+            {t(language, "instances.create")}
           </button>
         </div>
 
         {loaderType === "horizon" && (
           <p className="text-xs text-emerald-300/90 md:col-span-12">
-            Rust Edition (Horizon) uses the pinned MC 26.3 release and runs
-            natively in Rust (no Java required to play).
+            {t(language, "instances.horizonHint")}
           </p>
         )}
       </form>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="space-y-2.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Your Instances ({instances.length})
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-2">
+        <section className="flex min-h-0 flex-col gap-2.5">
+          <h3 className="shrink-0 text-xs font-semibold uppercase tracking-wider text-zinc-300">
+            {t(language, "instances.yourInstances")} ({instances.length})
           </h3>
           {instances.length === 0 ? (
-            <p className="glass-subtle rounded-2xl p-6 text-center text-sm text-zinc-400">
-              No instances created yet.
-            </p>
+            <div className="glass-subtle flex min-h-0 flex-1 items-center justify-center rounded-2xl p-6 text-center text-sm text-zinc-400">
+              {t(language, "instances.empty")}
+            </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
               {instances.map((inst) => (
                 <InstanceCard
                   key={inst.id}
@@ -330,57 +363,15 @@ export function Instances({
           )}
         </section>
 
-        <section className="space-y-2.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Mods & Plugins{" "}
-            {selectedInstance ? `— ${selectedInstance.name}` : ""}
-          </h3>
-          {!selectedInstance || selectedInstance.installedMods.length === 0 ? (
-            <p className="glass-subtle rounded-2xl p-6 text-center text-sm text-zinc-400">
-              No mods or plugins installed in this instance.
-            </p>
-          ) : (
-            <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-2xl">
-              {selectedInstance.installedMods.map((mod) => (
-                <div
-                  key={mod.projectId}
-                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/[0.04]"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-white">
-                      {mod.title}
-                    </p>
-                    <p className="truncate font-mono text-xs text-zinc-400">
-                      [{mod.projectType}] {mod.fileName}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleToggleMod(mod.projectId, !mod.enabled)
-                      }
-                      className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
-                        mod.enabled
-                          ? "bg-emerald-500 text-zinc-950"
-                          : "border border-white/15 bg-white/5 text-zinc-400"
-                      }`}
-                    >
-                      {mod.enabled ? "Enabled" : "Disabled"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveMod(mod.projectId)}
-                      className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-400 hover:border-red-400/60 hover:text-red-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <ModListPanel
+          selectedInstance={selectedInstance}
+          language={language}
+          onToggleMod={(projectId, enabled) =>
+            void handleToggleMod(projectId, enabled)
+          }
+          onRemoveMod={(projectId) => void handleRemoveMod(projectId)}
+          onUploadFiles={handleUploadLocalMods}
+        />
       </div>
 
       {modalMode && (

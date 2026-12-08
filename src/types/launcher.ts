@@ -2,6 +2,8 @@ export type LoaderType = "vanilla" | "fabric" | "neoforge" | "horizon";
 
 export type NavTab = "home" | "instances" | "modrinth" | "settings";
 
+export type LauncherLanguage = "en" | "es" | "zh";
+
 export interface InstalledMod {
   projectId: string;
   versionId: string;
@@ -9,6 +11,7 @@ export interface InstalledMod {
   fileName: string;
   projectType: string;
   enabled: boolean;
+  isLocal?: boolean;
 }
 
 export interface InstanceConfig {
@@ -69,6 +72,7 @@ export interface LauncherSettings {
   elybySession: ElyBySession | null;
   microsoftSession: MicrosoftSession | null;
   microsoftClientId: string | null;
+  language: LauncherLanguage;
 }
 
 export interface VersionSummary {

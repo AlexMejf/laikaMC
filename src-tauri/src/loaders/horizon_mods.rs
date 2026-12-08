@@ -185,6 +185,7 @@ pub async fn install_horizon_mod(
         file_name: entry.file.clone(),
         project_type: norm_type.to_string(),
         enabled: true,
+        is_local: false,
     };
 
     instance

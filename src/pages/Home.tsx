@@ -2,9 +2,15 @@ import { useEffect, useState } from "react";
 import { Download, Play, Terminal } from "lucide-react";
 import { GlassSelect } from "../components/GlassSelect";
 import { ProgressBar } from "../components/ProgressBar";
-import type { DownloadProgress, InstanceConfig } from "../types/launcher";
+import { t } from "../i18n";
+import type {
+  DownloadProgress,
+  InstanceConfig,
+  LauncherLanguage,
+} from "../types/launcher";
 
 interface HomeProps {
+  language: LauncherLanguage;
   instances: InstanceConfig[];
   activeInstance: InstanceConfig | null;
   username: string;
@@ -25,6 +31,7 @@ interface HomeProps {
 }
 
 export function Home({
+  language,
   instances,
   activeInstance,
   username,
@@ -96,7 +103,7 @@ export function Home({
         <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-emerald-300 backdrop-blur-md">
           {activeInstance
             ? `MC ${activeInstance.mcVersion} · ${activeInstance.loaderType}`
-            : "Ready to start"}
+            : t(language, "home.ready")}
         </span>
 
         <h2 className="mt-3 text-4xl font-black tracking-tight text-white drop-shadow-sm">
@@ -110,11 +117,11 @@ export function Home({
                   ? "Native Rust"
                   : customRamEnabled
                   ? `${defaultMinRamMb}–${defaultMaxRamMb} MB RAM`
-                  : "Auto RAM"
+                  : t(language, "home.autoRam")
               } · ${
                 activeInstance.installedMods.filter((m) => m.enabled).length
-              } active mods`
-            : "Install your first Minecraft version to start playing"}
+              } ${t(language, "home.activeMods")}`
+            : t(language, "home.firstInstall")}
         </p>
       </div>
 
@@ -127,10 +134,10 @@ export function Home({
         >
           <Play className="h-6 w-6 fill-current transition-transform group-hover:translate-x-0.5" />
           {launchState === "starting"
-            ? "Starting..."
+            ? t(language, "home.starting")
             : launchState === "running"
-            ? "Running..."
-            : "Play"}
+            ? t(language, "home.running")
+            : t(language, "home.play")}
         </button>
       ) : (
         <button
@@ -139,7 +146,7 @@ export function Home({
           className="group flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 px-10 py-5 text-lg font-black uppercase tracking-widest text-zinc-950 shadow-2xl shadow-emerald-500/30 transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.99]"
         >
           <Download className="h-6 w-6" />
-          Install
+          {t(language, "home.install")}
         </button>
       )}
 
@@ -158,7 +165,7 @@ export function Home({
       {instances.length > 0 && (
         <div className="glass-panel w-full max-w-md rounded-2xl p-4">
           <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            Instance
+            {t(language, "home.instance")}
           </label>
           <GlassSelect
             value={activeInstance?.id ?? ""}
@@ -181,14 +188,16 @@ export function Home({
               className="flex items-center gap-2 text-xs font-semibold text-zinc-200 hover:text-white"
             >
               <Terminal className="h-3.5 w-3.5 text-emerald-400" />
-              {showLogs ? "Hide console" : `Show console (${logs.length})`}
+              {showLogs
+                ? t(language, "home.hideConsole")
+                : `${t(language, "home.showConsole")} (${logs.length})`}
             </button>
             <button
               type="button"
               onClick={onClearLogs}
               className="text-xs text-zinc-400 hover:text-white"
             >
-              Clear
+              {t(language, "home.clear")}
             </button>
           </div>
           {showLogs && (
