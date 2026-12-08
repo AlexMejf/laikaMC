@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import bgWallpaper from "./assets/bg.webp";
 import { ProfileModal } from "./components/ProfileModal";
 import { Sidebar } from "./components/Sidebar";
+import { SplashScreen } from "./components/SplashScreen";
 import { TitleBar } from "./components/TitleBar";
 import { normalizeLanguage } from "./i18n";
 import { Home } from "./pages/Home";
@@ -45,15 +46,36 @@ export function App() {
   const [launchError, setLaunchError] = useState<string | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [initialLoaded, setInitialLoaded] = useState(false);
+  const [splashMinDone, setSplashMinDone] = useState(false);
+  const [splashStage, setSplashStage] = useState<"visible" | "exiting" | "hidden">(
+    "visible"
+  );
 
   const loadData = useCallback(async () => {
-    const [instList, loadedSettings] = await Promise.all([
-      tauriApi.listInstances(),
-      tauriApi.getSettings(),
-    ]);
-    setInstances(instList);
-    setSettings(loadedSettings);
+    try {
+      const [instList, loadedSettings] = await Promise.all([
+        tauriApi.listInstances(),
+        tauriApi.getSettings(),
+      ]);
+      setInstances(instList);
+      setSettings(loadedSettings);
+    } finally {
+      setInitialLoaded(true);
+    }
   }, []);
+
+  useEffect(() => {
+    const minTimer = window.setTimeout(() => setSplashMinDone(true), 1350);
+    return () => window.clearTimeout(minTimer);
+  }, []);
+
+  useEffect(() => {
+    if (!initialLoaded || !splashMinDone || splashStage !== "visible") return;
+    setSplashStage("exiting");
+    const hideTimer = window.setTimeout(() => setSplashStage("hidden"), 480);
+    return () => window.clearTimeout(hideTimer);
+  }, [initialLoaded, splashMinDone, splashStage]);
 
   useEffect(() => {
     void loadData();
@@ -206,6 +228,10 @@ export function App() {
           onSettingsReplaced={setSettings}
           onClose={() => setProfileOpen(false)}
         />
+      )}
+
+      {splashStage !== "hidden" && (
+        <SplashScreen exiting={splashStage === "exiting"} />
       )}
     </div>
   );
