@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LaikaMC — Launcher Liviano para Minecraft en Rust</title>
+    <meta
+      name="description"
+      content="LaikaMC es un launcher minimalista y liviano (~14 MB) para Minecraft Java Edition y Rust Edition (Horizon), construido con Rust y Tauri v2."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-layer"></div>
+    <div class="bg-overlay"></div>
+
+    <header>
+      <div class="container nav">
+        <a class="brand" href="#">
+          <span class="brand-mark">L</span>
+          <span>LaikaMC</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#features">Características</a>
+          <a href="#cfg1">Códigos CFG1</a>
+          <a href="https://github.com/AlexMejf/laikaMC" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <span class="pill">Rust + Tauri v2 · ~14 MB · Sin Chromium</span>
+          <h1>
+            Tu launcher de Minecraft,<br />
+            <span>rápido, limpio y liviano.</span>
+          </h1>
+          <p>
+            <strong>LaikaMC</strong> ejecuta instancias aisladas de
+            <strong>Vanilla, Fabric, NeoForge</strong> y
+            <strong>Rust Edition (Horizon)</strong> descargando todo
+            directamente desde los servidores oficiales, sin inflar tu PC.
+          </p>
+
+          <div class="cta-row">
+            <a
+              class="btn-primary"
+              href="https://github.com/AlexMejf/laikaMC/releases"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Descargar para Windows
+            </a>
+            <a
+              class="btn-secondary"
+              href="https://github.com/AlexMejf/laikaMC"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ver código en GitHub
+            </a>
+          </div>
+
+          <div class="stats">
+            <div class="glass stat">
+              <strong>~14 MB</strong>
+              <span>Binario único sin Chromium</span>
+            </div>
+            <div class="glass stat">
+              <strong>4 Motores</strong>
+              <span>Vanilla · Fabric · NeoForge · Horizon</span>
+            </div>
+            <div class="glass stat">
+              <strong>100% Oficial</strong>
+              <span>Descargas directas con SHA1/SHA256</span>
+            </div>
+            <div class="glass stat">
+              <strong>Open Source</strong>
+              <span>Core modular en Rust</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="container">
+          <h2 class="section-title">Diseñado para jugar sin fricción</h2>
+          <p class="section-sub">
+            Toda la lógica pesada vive en Rust; la interfaz solo renderiza tu estado con glassmorphism fluido.
+          </p>
+
+          <div class="grid">
+            <article class="glass card">
+              <span class="card-tag">Rendimiento</span>
+              <h3>Núcleo en Rust + Tauri v2</h3>
+              <p>
+                Descargas concurrentes con semáforo, verificación criptográfica de hashes y bandeja del sistema para ocultarse automáticamente al abrir el juego.
+              </p>
+            </article>
+
+            <article class="glass card">
+              <span class="card-tag">Java &amp; Rust Edition</span>
+              <h3>Multiloader Automático</h3>
+              <p>
+                Instala Vanilla, Fabric, NeoForge (con parches headless automáticos) y <strong>Horizon (Minecraft Rust Edition 26.3)</strong> en un clic.
+              </p>
+            </article>
+
+            <article class="glass card">
+              <span class="card-tag">Gestión de Java</span>
+              <h3>JRE y RAM Inteligentes</h3>
+              <p>
+                Detecta tu Java local o descarga el JRE correcto de Adoptium según la versión de Minecraft, además de detectar la RAM real de tu equipo.
+              </p>
+            </article>
+
+            <article class="glass card">
+              <span class="card-tag">Contenido</span>
+              <h3>Explorador en Vivo + Auto-Iris</h3>
+              <p>
+                Busca e instala mods, shaders, resourcepacks y datapacks en 1 clic con resolución recursiva de dependencias e instalación automática de Iris + Sodium.
+              </p>
+            </article>
+
+            <article class="glass card">
+              <span class="card-tag">Autenticación</span>
+              <h3>Microsoft OAuth 2.0 + PKCE</h3>
+              <p>
+                Inicio de sesión oficial en el navegador con retorno automático a LaikaMC, renovación de tokens y soporte de cuentas locales con catálogo de skins.
+              </p>
+            </article>
+
+            <article class="glass card">
+              <span class="card-tag">Aislamiento</span>
+              <h3>Instancias Limpias</h3>
+              <p>
+                Cada versión mantiene sus propios mods, mundos y configuraciones aislados mientras comparte la caché de assets y librerías de Mojang.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="cfg1" class="section">
+        <div class="container">
+          <div class="glass cfg-box">
+            <span class="pill">Compartir sin archivos</span>
+            <h2 class="section-title" style="margin-bottom: 0">Códigos CFG1_...</h2>
+            <p class="section-sub" style="margin-bottom: 4px; max-width: 600px">
+              Exporta tu instancia (versión de Minecraft, loader, RAM y lista exacta de mods) en un texto comprimido con Deflate + Base64URL. Cualquier amigo lo pega en LaikaMC y replica tu perfil en 1 clic sin subir archivos .jar.
+            </p>
+            <div class="cfg-code">
+              CFG1_eJyrVkrLz1eyUkpKLFKqVkpU0lFQSsssSi2KLy5JLSrOz01V0lEqLU4tK...
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>
+          <strong>LaikaMC</strong> — Proyecto open-source mantenido por AlexMejf ·
+          <a href="https://github.com/AlexMejf/laikaMC" style="color: #34d399; text-decoration: none">github.com/AlexMejf/laikaMC</a>
+        </p>
+        <p>
+          LaikaMC is an unofficial community launcher and is not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
