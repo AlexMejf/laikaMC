@@ -24,8 +24,7 @@
   const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
   heroTl
     .from(".hero-logo", { y: 28, opacity: 0, scale: 0.86, duration: 0.75 })
-    .from(".hero-pill", { y: 18, opacity: 0, duration: 0.5 }, "-=0.35")
-    .from(".hero-title", { y: 34, opacity: 0, duration: 0.75 }, "-=0.3")
+    .from(".hero-title", { y: 34, opacity: 0, duration: 0.75 }, "-=0.35")
     .from(".hero-desc", { y: 22, opacity: 0, duration: 0.55 }, "-=0.4")
     .from(".hero-cta", { y: 18, opacity: 0, stagger: 0.1, duration: 0.5 }, "-=0.35")
     .from(
@@ -131,20 +130,6 @@
         0.1
       );
 
-      const img = media.querySelector("img");
-      if (img) {
-        gsap.to(img, {
-          yPercent: -6,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-
       // Subtle 3D tilt on hover
       const rotX = gsap.quickTo(media, "rotateX", { duration: 0.35, ease: "power2.out" });
       const rotY = gsap.quickTo(media, "rotateY", { duration: 0.35, ease: "power2.out" });
@@ -153,8 +138,8 @@
         const r = media.getBoundingClientRect();
         const nx = (e.clientX - r.left) / r.width - 0.5;
         const ny = (e.clientY - r.top) / r.height - 0.5;
-        rotX(-ny * 8);
-        rotY(nx * 10);
+        rotX(-ny * 6);
+        rotY(nx * 8);
       });
       media.addEventListener("pointerleave", () => {
         rotX(0);
