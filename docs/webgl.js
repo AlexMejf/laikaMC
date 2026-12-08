@@ -1,260 +1,215 @@
 (() => {
   const canvas = document.getElementById("webgl-canvas");
-  if (!canvas) return;
+  if (!canvas || typeof THREE === "undefined") return;
 
-  const gl =
-    canvas.getContext("webgl", { antialias: true, alpha: false, depth: true }) ||
-    canvas.getContext("experimental-webgl", { depth: true });
-  if (!gl) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
 
-  function compile(type, src) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error("WebGL shader error:", gl.getShaderInfoLog(s));
-      return null;
-    }
-    return s;
-  }
+  const scene = new THREE.Scene();
+  const fogColor = new THREE.Color(0x0b1520);
+  scene.background = fogColor;
+  scene.fog = new THREE.FogExp2(0x0b1520, 0.036);
 
-  function link(vSrc, fSrc) {
-    const vs = compile(gl.VERTEX_SHADER, vSrc);
-    const fs = compile(gl.FRAGMENT_SHADER, fSrc);
-    if (!vs || !fs) return null;
-    const p = gl.createProgram();
-    gl.attachShader(p, vs);
-    gl.attachShader(p, fs);
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-      console.error("WebGL link error:", gl.getProgramInfoLog(p));
-      return null;
-    }
-    return p;
-  }
-
-  // Pass 1: Atmospheric shader sky + sun/aurora glow
-  const skyProg = link(
-    `precision highp float;
-    attribute vec2 a_pos;
-    void main() { gl_Position = vec4(a_pos, 0.999, 1.0); }`,
-    `precision highp float;
-    uniform vec2 u_res;
-    uniform float u_scroll;
-    uniform vec2 u_mouse;
-    void main() {
-      vec2 uv = gl_FragCoord.xy / u_res;
-      vec3 topCol = vec3(0.02, 0.024, 0.04);
-      vec3 midCol = vec3(0.03, 0.046, 0.068);
-      vec3 accent = mix(vec3(0.05, 0.62, 0.46), vec3(0.08, 0.54, 0.72), clamp(u_scroll, 0.0, 1.0));
-      vec3 col = mix(midCol, topCol, smoothstep(0.12, 0.88, uv.y));
-      float horizon = exp(-abs(uv.y - 0.42) * 5.2);
-      col += accent * horizon * 0.28;
-      vec2 sunPos = vec2(0.5 + (u_mouse.x - 0.5) * 0.25, 0.56 - u_scroll * 0.14);
-      float sunGlow = exp(-length((uv - sunPos) * vec2(1.5, 1.0)) * 3.6);
-      col += mix(accent, vec3(0.65, 1.0, 0.88), 0.35) * sunGlow * 0.22;
-      gl_FragColor = vec4(col, 1.0);
-    }`
+  const camera = new THREE.PerspectiveCamera(
+    54,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    120
   );
 
-  // Pass 2: Shaded Voxel Terrain (solid Minecraft-style shader + wireframe)
-  const terrainProg = link(
-    `precision highp float;
-    attribute vec2 a_grid;
-    uniform float u_time;
-    uniform float u_scroll;
-    uniform vec2 u_mouse;
-    uniform float u_aspect;
-    uniform float u_yBias;
-    varying float v_height;
-    varying float v_fog;
-    varying vec3 v_normal;
-    varying vec3 v_worldPos;
+  // Crisp 16x16 Minecraft-style procedural pixel textures
+  function makePixelTex(drawFn) {
+    const c = document.createElement("canvas");
+    c.width = 16;
+    c.height = 16;
+    const ctx = c.getContext("2d");
+    drawFn(ctx);
+    const tex = new THREE.CanvasTexture(c);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    return tex;
+  }
 
-    float hash(vec2 p) {
-      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-    }
-
-    float noise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return mix(
-        mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-        u.y
-      );
-    }
-
-    float terrainHeight(vec2 p, float amp, float t) {
-      float h = noise(p * 0.34) * 1.25;
-      h += noise(p * 0.78 + 4.3) * 0.48;
-      h += noise(p * 1.5 - 2.1) * 0.18;
-      float stepped = floor(h * 5.5) / 5.5;
-      float raw = mix(h, stepped, 0.48) * amp;
-      float waterLevel = 0.42;
-      if (raw < waterLevel) {
-        float wave = sin(p.x * 2.2 + t * 1.6) * cos(p.y * 2.0 - t * 1.2) * 0.025;
-        return waterLevel + wave;
+  function fillNoise(ctx, palette, seed) {
+    let s = seed;
+    const rnd = () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        ctx.fillStyle = palette[Math.floor(rnd() * palette.length)];
+        ctx.fillRect(x, y, 1, 1);
       }
-      return raw;
     }
+  }
 
-    void main() {
-      float travel = u_scroll * 14.0 + u_time * 0.38;
-      float amp = 0.8 + sin(u_scroll * 3.14159) * 0.65;
+  const grassTopTex = makePixelTex((ctx) =>
+    fillNoise(ctx, ["#3f9b42", "#4cb04c", "#358839", "#59be56"], 11)
+  );
+  const dirtTex = makePixelTex((ctx) =>
+    fillNoise(ctx, ["#6b482f", "#5b3b25", "#7a5337", "#4d321f"], 23)
+  );
+  const grassSideTex = makePixelTex((ctx) => {
+    fillNoise(ctx, ["#6b482f", "#5b3b25", "#7a5337", "#4d321f"], 37);
+    for (let x = 0; x < 16; x++) {
+      const h = 3 + ((x * 7) % 3);
+      for (let y = 0; y < h; y++) {
+        ctx.fillStyle = y === 0 ? "#59be56" : y === h - 1 ? "#2f7c33" : "#44a446";
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  });
+  const stoneTex = makePixelTex((ctx) =>
+    fillNoise(ctx, ["#6d737a", "#5d636a", "#7c838a", "#50565d"], 53)
+  );
+  const woodTex = makePixelTex((ctx) => {
+    for (let x = 0; x < 16; x++) {
+      const col = x % 3 === 0 ? "#4a331d" : x % 2 === 0 ? "#5e4226" : "#6c4d2d";
+      ctx.fillStyle = col;
+      ctx.fillRect(x, 0, 1, 16);
+    }
+  });
+  const leavesTex = makePixelTex((ctx) =>
+    fillNoise(ctx, ["#276c2d", "#328338", "#1f5a25", "#3f9944"], 71)
+  );
+  const waterTex = makePixelTex((ctx) =>
+    fillNoise(ctx, ["#1d6f96", "#2380ab", "#186185", "#2d92bd"], 97)
+  );
 
-      vec2 worldXZ = vec2(a_grid.x * 14.0, a_grid.y * 16.0 - travel);
-      float h = terrainHeight(worldXZ, amp, u_time);
-      float eps = 0.22;
-      float hx = terrainHeight(worldXZ + vec2(eps, 0.0), amp, u_time);
-      float hz = terrainHeight(worldXZ + vec2(0.0, eps), amp, u_time);
-      v_normal = normalize(vec3(h - hx, eps * 1.15, h - hz));
-      v_height = clamp(h / 1.7, 0.0, 1.0);
+  // Materials
+  const grassMats = [
+    new THREE.MeshLambertMaterial({ map: grassSideTex }),
+    new THREE.MeshLambertMaterial({ map: grassSideTex }),
+    new THREE.MeshLambertMaterial({ map: grassTopTex }),
+    new THREE.MeshLambertMaterial({ map: dirtTex }),
+    new THREE.MeshLambertMaterial({ map: grassSideTex }),
+    new THREE.MeshLambertMaterial({ map: grassSideTex }),
+  ];
+  const stoneMat = new THREE.MeshLambertMaterial({ map: stoneTex });
+  const woodMat = new THREE.MeshLambertMaterial({ map: woodTex });
+  const leavesMat = new THREE.MeshLambertMaterial({ map: leavesTex });
+  const waterMat = new THREE.MeshPhongMaterial({
+    map: waterTex,
+    transparent: true,
+    opacity: 0.78,
+    shininess: 85,
+    specular: new THREE.Color(0x6ee7b7),
+  });
+  const cloudMat = new THREE.MeshBasicMaterial({
+    color: 0xd9f5ec,
+    transparent: true,
+    opacity: 0.14,
+  });
 
-      float x = a_grid.x * 9.2 + (u_mouse.x - 0.5) * 1.1;
-      float y = h - 2.15 + u_yBias + (u_mouse.y - 0.5) * 0.32;
-      float z = -2.0 - a_grid.y * 11.5;
-      v_worldPos = vec3(x, y, z);
+  // Lights
+  const hemiLight = new THREE.HemisphereLight(0x8ae8cf, 0x16202a, 0.85);
+  scene.add(hemiLight);
 
-      float pitch = 0.24;
-      float cp = cos(pitch), sp = sin(pitch);
-      vec3 v = vec3(x, y * cp + z * sp, -y * sp + z * cp);
+  const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.15);
+  sunLight.position.set(18, 28, 12);
+  scene.add(sunLight);
 
-      float fov = 1.6;
-      float depth = max(0.8, -v.z);
-      float ndcZ = clamp((depth - 0.8) / 14.0, 0.0, 0.99);
-      gl_Position = vec4((v.x * fov) / (depth * u_aspect), (v.y * fov) / depth + 0.12, ndcZ, 1.0);
+  // Blocky Minecraft Sun
+  const sunMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 3.2, 0.4),
+    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+  );
+  scene.add(sunMesh);
 
-      float nearFade = smoothstep(0.0, 0.14, a_grid.y);
-      float farFade = smoothstep(1.0, 0.6, a_grid.y);
-      float sideFade = smoothstep(1.0, 0.58, abs(a_grid.x));
-      v_fog = nearFade * farFade * sideFade;
-    }`,
-    `precision highp float;
-    uniform float u_scroll;
-    uniform float u_alpha;
-    uniform float u_wire;
-    uniform vec2 u_mouse;
-    varying float v_height;
-    varying float v_fog;
-    varying vec3 v_normal;
-    varying vec3 v_worldPos;
+  // Build procedural voxel landscape
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const grassPos = [];
+  const stonePos = [];
+  const woodPos = [];
+  const leafPos = [];
+  const waterPos = [];
 
-    void main() {
-      vec3 n = normalize(v_normal);
-      vec3 lightDir = normalize(vec3((u_mouse.x - 0.5) * 1.4 + 0.35, 0.72, 0.55));
-      vec3 viewDir = normalize(-v_worldPos);
-      vec3 halfVec = normalize(lightDir + viewDir);
+  function heightAt(x, z) {
+    const h =
+      Math.sin(x * 0.14) * Math.cos(z * 0.12) * 3.2 +
+      Math.sin((x + z) * 0.08) * 2.1 +
+      Math.cos(x * 0.25 - z * 0.19) * 1.1;
+    return Math.round(h);
+  }
 
-      float diff = max(dot(n, lightDir), 0.0);
-      float spec = pow(max(dot(n, halfVec), 0.0), 28.0);
-      float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
-
-      vec3 waterCol = vec3(0.04, 0.24, 0.32);
-      vec3 dirtCol = vec3(0.06, 0.12, 0.14);
-      vec3 grassCol = mix(vec3(0.07, 0.44, 0.34), vec3(0.09, 0.48, 0.56), clamp(u_scroll, 0.0, 1.0));
-      vec3 peakCol = vec3(0.24, 0.88, 0.64);
-
-      float isWater = 1.0 - smoothstep(0.24, 0.28, v_height);
-      vec3 base = mix(dirtCol, grassCol, smoothstep(0.27, 0.52, v_height));
-      base = mix(base, peakCol, smoothstep(0.62, 0.92, v_height));
-      base = mix(base, waterCol, isWater);
-
-      vec3 lit = base * (0.28 + diff * 0.78);
-      lit += vec3(0.32, 0.98, 0.82) * spec * (isWater * 0.75 + 0.18);
-      lit += vec3(0.12, 0.75, 0.6) * rim * 0.22;
-
-      if (u_wire > 0.5) {
-        vec3 wireCol = mix(vec3(0.14, 0.72, 0.68), vec3(0.35, 1.0, 0.74), v_height);
-        gl_FragColor = vec4(wireCol, v_fog * u_alpha);
+  const WATER_Y = -1;
+  for (let x = -22; x <= 22; x++) {
+    for (let z = -34; z <= 14; z++) {
+      const y = heightAt(x, z);
+      if (y <= WATER_Y) {
+        stonePos.push([x, y, z]);
+        waterPos.push([x, WATER_Y, z]);
+      } else if (y >= 4) {
+        stonePos.push([x, y, z]);
+        stonePos.push([x, y - 1, z]);
       } else {
-        gl_FragColor = vec4(lit, v_fog * u_alpha);
-      }
-    }`
-  );
-
-  if (!skyProg || !terrainProg) return;
-
-  const quadBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-    gl.STATIC_DRAW
-  );
-
-  const COLS = 56;
-  const ROWS = 38;
-  const gridVerts = [];
-  for (let r = 0; r < ROWS; r++) {
-    const gy = r / (ROWS - 1);
-    for (let c = 0; c < COLS; c++) {
-      const gx = (c / (COLS - 1)) * 2.0 - 1.0;
-      gridVerts.push(gx, gy);
-    }
-  }
-
-  const triIndices = [];
-  const lineIndices = [];
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const i = r * COLS + c;
-      if (c + 1 < COLS) lineIndices.push(i, i + 1);
-      if (r + 1 < ROWS) lineIndices.push(i, i + COLS);
-      if (c + 1 < COLS && r + 1 < ROWS) {
-        triIndices.push(i, i + 1, i + COLS, i + 1, i + COLS + 1, i + COLS);
+        grassPos.push([x, y, z]);
+        stonePos.push([x, y - 1, z]);
+        // Deterministic blocky oak trees
+        const hash = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+        if (hash > 0.962 && Math.abs(x) > 3 && y >= 0 && y <= 2) {
+          for (let ty = 1; ty <= 3; ty++) woodPos.push([x, y + ty, z]);
+          for (let lx = -1; lx <= 1; lx++) {
+            for (let lz = -1; lz <= 1; lz++) {
+              leafPos.push([x + lx, y + 4, z + lz]);
+              if (Math.abs(lx) + Math.abs(lz) <= 1) {
+                leafPos.push([x + lx, y + 5, z + lz]);
+              }
+            }
+          }
+        }
       }
     }
   }
 
-  const gridBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gridVerts), gl.STATIC_DRAW);
+  function addInstanced(positions, mat) {
+    if (!positions.length) return null;
+    const mesh = new THREE.InstancedMesh(boxGeo, mat, positions.length);
+    const dummy = new THREE.Object3D();
+    positions.forEach(([x, y, z], i) => {
+      dummy.position.set(x, y, z);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    scene.add(mesh);
+    return mesh;
+  }
 
-  const triBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(triIndices), gl.STATIC_DRAW);
+  addInstanced(grassPos, grassMats);
+  addInstanced(stonePos, stoneMat);
+  addInstanced(woodPos, woodMat);
+  addInstanced(leafPos, leavesMat);
+  addInstanced(waterPos, waterMat);
 
-  const lineBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lineBuf);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(lineIndices), gl.STATIC_DRAW);
-
-  const skyLoc = {
-    pos: gl.getAttribLocation(skyProg, "a_pos"),
-    res: gl.getUniformLocation(skyProg, "u_res"),
-    scroll: gl.getUniformLocation(skyProg, "u_scroll"),
-    mouse: gl.getUniformLocation(skyProg, "u_mouse"),
-  };
-
-  const tLoc = {
-    grid: gl.getAttribLocation(terrainProg, "a_grid"),
-    time: gl.getUniformLocation(terrainProg, "u_time"),
-    scroll: gl.getUniformLocation(terrainProg, "u_scroll"),
-    mouse: gl.getUniformLocation(terrainProg, "u_mouse"),
-    aspect: gl.getUniformLocation(terrainProg, "u_aspect"),
-    alpha: gl.getUniformLocation(terrainProg, "u_alpha"),
-    wire: gl.getUniformLocation(terrainProg, "u_wire"),
-    yBias: gl.getUniformLocation(terrainProg, "u_yBias"),
-  };
+  // Drifting blocky clouds
+  const clouds = [];
+  for (let i = 0; i < 10; i++) {
+    const c = new THREE.Mesh(
+      new THREE.BoxGeometry(5 + (i % 3) * 2.5, 0.7, 3 + (i % 2) * 2),
+      cloudMat
+    );
+    c.position.set(-28 + i * 6.5, 11 + (i % 3) * 1.4, -22 + (i % 4) * 6);
+    scene.add(c);
+    clouds.push(c);
+  }
 
   let targetMouse = [0.5, 0.5];
   let smoothMouse = [0.5, 0.5];
   let targetScroll = 0;
   let smoothScroll = 0;
 
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  }
-
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
   window.addEventListener("pointermove", (e) => {
     targetMouse = [
       e.clientX / window.innerWidth,
-      1.0 - e.clientY / window.innerHeight,
+      e.clientY / window.innerHeight,
     ];
   });
   window.addEventListener(
@@ -269,58 +224,47 @@
     { passive: true }
   );
 
-  resize();
-  const start = performance.now();
+  const daySky = new THREE.Color(0x0c1e2e);
+  const sunsetSky = new THREE.Color(0x141728);
+  const nightSky = new THREE.Color(0x06080f);
+  const currentSky = new THREE.Color();
 
-  function render(now) {
+  const start = performance.now();
+  function animate(now) {
     const t = (now - start) * 0.001;
     smoothMouse[0] += (targetMouse[0] - smoothMouse[0]) * 0.05;
     smoothMouse[1] += (targetMouse[1] - smoothMouse[1]) * 0.05;
-    smoothScroll += (targetScroll - smoothScroll) * 0.08;
+    smoothScroll += (targetScroll - smoothScroll) * 0.06;
 
-    gl.clear(gl.DEPTH_BUFFER_BIT);
+    // Smooth camera flythrough driven by scroll + subtle mouse look
+    const camZ = 11.5 - smoothScroll * 20.0;
+    const camY = 5.4 + Math.sin(smoothScroll * Math.PI) * 1.6 - (smoothMouse[1] - 0.5) * 1.0;
+    const camX = Math.sin(smoothScroll * Math.PI * 1.2) * 3.8 + (smoothMouse[0] - 0.5) * 2.4;
+    camera.position.set(camX, camY, camZ);
+    camera.lookAt(camX * 0.45, 0.6, camZ - 14.0);
 
-    // 1) Sky + sun glow
-    gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.BLEND);
-    gl.useProgram(skyProg);
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-    gl.enableVertexAttribArray(skyLoc.pos);
-    gl.vertexAttribPointer(skyLoc.pos, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(skyLoc.res, canvas.width, canvas.height);
-    gl.uniform1f(skyLoc.scroll, smoothScroll);
-    gl.uniform2f(skyLoc.mouse, smoothMouse[0], smoothMouse[1]);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    // Day -> twilight -> night shader transition on scroll
+    if (smoothScroll < 0.5) {
+      currentSky.copy(daySky).lerp(sunsetSky, smoothScroll * 2.0);
+    } else {
+      currentSky.copy(sunsetSky).lerp(nightSky, (smoothScroll - 0.5) * 2.0);
+    }
+    scene.background = currentSky;
+    scene.fog.color.copy(currentSky);
 
-    // 2) Shaded voxel terrain triangles
-    gl.enable(gl.DEPTH_TEST);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(terrainProg);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
-    gl.enableVertexAttribArray(tLoc.grid);
-    gl.vertexAttribPointer(tLoc.grid, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform1f(tLoc.time, t);
-    gl.uniform1f(tLoc.scroll, smoothScroll);
-    gl.uniform2f(tLoc.mouse, smoothMouse[0], smoothMouse[1]);
-    gl.uniform1f(tLoc.aspect, canvas.width / Math.max(1, canvas.height));
+    const sunAngle = 0.75 - smoothScroll * 0.9;
+    sunLight.position.set(16, Math.max(4, Math.sin(sunAngle) * 26), camZ - 18);
+    sunLight.intensity = 1.25 - smoothScroll * 0.55;
+    sunMesh.position.set(12, 13 - smoothScroll * 10, camZ - 42);
 
-    gl.uniform1f(tLoc.wire, 0.0);
-    gl.uniform1f(tLoc.yBias, 0.0);
-    gl.uniform1f(tLoc.alpha, 0.82);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf);
-    gl.drawElements(gl.TRIANGLES, triIndices.length, gl.UNSIGNED_SHORT, 0);
+    for (const c of clouds) {
+      c.position.x += 0.008;
+      if (c.position.x > 30) c.position.x = -30;
+    }
 
-    // 3) Subtle glowing voxel grid overlay
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    gl.uniform1f(tLoc.wire, 1.0);
-    gl.uniform1f(tLoc.yBias, 0.015);
-    gl.uniform1f(tLoc.alpha, 0.18);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lineBuf);
-    gl.drawElements(gl.LINES, lineIndices.length, gl.UNSIGNED_SHORT, 0);
-
-    requestAnimationFrame(render);
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
   }
 
-  requestAnimationFrame(render);
+  requestAnimationFrame(animate);
 })();
