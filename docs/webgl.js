@@ -11,7 +11,11 @@
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error("WebGL shader error:", gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
   }
 
   function link(vSrc, fSrc) {
@@ -22,31 +26,40 @@
     gl.attachShader(p, vs);
     gl.attachShader(p, fs);
     gl.linkProgram(p);
-    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.error("WebGL link error:", gl.getProgramInfoLog(p));
+      return null;
+    }
+    return p;
   }
 
-  // Pass 1: Atmospheric obsidian sky + soft emerald/teal horizon glow
+  // Pass 1: Atmospheric obsidian sky + emerald/teal horizon glow
   const skyProg = link(
-    `attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`,
-    `precision mediump float;
-    uniform vec2 u_res; uniform float u_scroll; uniform vec2 u_mouse;
+    `precision highp float;
+    attribute vec2 a_pos;
+    void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`,
+    `precision highp float;
+    uniform vec2 u_res;
+    uniform float u_scroll;
+    uniform vec2 u_mouse;
     void main() {
       vec2 uv = gl_FragCoord.xy / u_res;
-      vec3 topCol = vec3(0.02, 0.024, 0.036);
-      vec3 midCol = vec3(0.028, 0.036, 0.052);
-      vec3 accent = mix(vec3(0.04, 0.48, 0.36), vec3(0.06, 0.42, 0.56), clamp(u_scroll, 0.0, 1.0));
-      vec3 col = mix(midCol, topCol, smoothstep(0.15, 0.9, uv.y));
-      float horizon = exp(-abs(uv.y - 0.36) * 5.5);
-      col += accent * horizon * 0.22;
-      float cursor = exp(-length(uv - u_mouse) * 3.2);
-      col += accent * cursor * 0.12;
+      vec3 topCol = vec3(0.022, 0.026, 0.042);
+      vec3 midCol = vec3(0.032, 0.045, 0.064);
+      vec3 accent = mix(vec3(0.05, 0.62, 0.46), vec3(0.08, 0.52, 0.68), clamp(u_scroll, 0.0, 1.0));
+      vec3 col = mix(midCol, topCol, smoothstep(0.1, 0.9, uv.y));
+      float horizon = exp(-abs(uv.y - 0.38) * 5.0);
+      col += accent * horizon * 0.28;
+      float cursor = exp(-length(uv - u_mouse) * 3.0);
+      col += accent * cursor * 0.14;
       gl_FragColor = vec4(col, 1.0);
     }`
   );
 
   // Pass 2: Procedural Heightmap Terrain Grid (chunks flying by on scroll)
   const terrainProg = link(
-    `attribute vec2 a_grid;
+    `precision highp float;
+    attribute vec2 a_grid;
     uniform float u_time;
     uniform float u_scroll;
     uniform vec2 u_mouse;
@@ -70,59 +83,55 @@
     }
 
     float terrainHeight(vec2 p) {
-      float h = noise(p * 0.32) * 1.15;
-      h += noise(p * 0.72 + 4.3) * 0.45;
-      h += noise(p * 1.45 - 2.1) * 0.18;
-      // Subtle voxel-stepped terraces blended with smooth hills
+      float h = noise(p * 0.34) * 1.2;
+      h += noise(p * 0.78 + 4.3) * 0.45;
+      h += noise(p * 1.5 - 2.1) * 0.18;
       float stepped = floor(h * 5.0) / 5.0;
-      return mix(h, stepped, 0.32);
+      return mix(h, stepped, 0.34);
     }
 
     void main() {
-      float travel = u_scroll * 14.0 + u_time * 0.35;
-      float amp = 0.65 + sin(u_scroll * 3.14159) * 0.65;
+      float travel = u_scroll * 14.0 + u_time * 0.4;
+      float amp = 0.75 + sin(u_scroll * 3.14159) * 0.65;
 
-      vec2 worldXZ = vec2(a_grid.x * 16.0, a_grid.y * 18.0 - travel);
+      vec2 worldXZ = vec2(a_grid.x * 14.0, a_grid.y * 16.0 - travel);
       float h = terrainHeight(worldXZ) * amp;
-      v_height = clamp(h / 1.6, 0.0, 1.0);
+      v_height = clamp(h / 1.65, 0.0, 1.0);
 
-      float x = a_grid.x * 9.5 + (u_mouse.x - 0.5) * 1.1;
-      float y = h - 2.15 + (u_mouse.y - 0.5) * 0.35;
-      float z = -1.6 - (1.0 - a_grid.y) * 11.5;
+      float x = a_grid.x * 9.0 + (u_mouse.x - 0.5) * 1.2;
+      float y = h - 2.1 + (u_mouse.y - 0.5) * 0.35;
+      float z = -2.0 - a_grid.y * 11.5;
 
-      // Gentle camera pitch down toward the terrain
-      float pitch = 0.28;
+      float pitch = 0.24;
       float cp = cos(pitch), sp = sin(pitch);
-      vec3 v = vec3(x, y * cp - z * sp, y * sp + z * cp);
+      vec3 v = vec3(x, y * cp + z * sp, -y * sp + z * cp);
 
-      float fov = 1.55;
+      float fov = 1.6;
       float depth = max(0.8, -v.z);
-      gl_Position = vec4((v.x * fov) / (depth * u_aspect), (v.y * fov) / depth - 0.18, 0.0, 1.0);
-      gl_PointSize = clamp(10.0 / depth, 1.5, 4.0);
+      gl_Position = vec4((v.x * fov) / (depth * u_aspect), (v.y * fov) / depth + 0.12, 0.0, 1.0);
+      gl_PointSize = clamp(12.0 / depth, 1.8, 4.5);
 
-      // Smooth fade at near and far edges so nothing ever clips harshly
-      float nearFade = smoothstep(0.02, 0.18, a_grid.y);
+      float nearFade = smoothstep(0.0, 0.15, a_grid.y);
       float farFade = smoothstep(1.0, 0.62, a_grid.y);
       float sideFade = smoothstep(1.0, 0.55, abs(a_grid.x));
       v_fog = nearFade * farFade * sideFade;
     }`,
-    `precision mediump float;
+    `precision highp float;
     uniform float u_scroll;
     uniform float u_alpha;
     varying float v_height;
     varying float v_fog;
     void main() {
-      vec3 lowCol = mix(vec3(0.05, 0.42, 0.48), vec3(0.08, 0.55, 0.65), clamp(u_scroll, 0.0, 1.0));
-      vec3 highCol = vec3(0.22, 0.92, 0.65);
-      vec3 col = mix(lowCol, highCol, smoothstep(0.2, 0.85, v_height));
-      float alpha = v_fog * u_alpha * (0.45 + v_height * 0.75);
+      vec3 lowCol = mix(vec3(0.06, 0.52, 0.56), vec3(0.1, 0.65, 0.76), clamp(u_scroll, 0.0, 1.0));
+      vec3 highCol = vec3(0.28, 0.96, 0.68);
+      vec3 col = mix(lowCol, highCol, smoothstep(0.18, 0.85, v_height));
+      float alpha = v_fog * u_alpha * (0.45 + v_height * 0.85);
       gl_FragColor = vec4(col, alpha);
     }`
   );
 
   if (!skyProg || !terrainProg) return;
 
-  // Sky fullscreen quad
   const quadBuf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
   gl.bufferData(
@@ -131,7 +140,6 @@
     gl.STATIC_DRAW
   );
 
-  // Terrain grid vertices + wireframe line indices
   const COLS = 56;
   const ROWS = 38;
   const gridVerts = [];
@@ -215,7 +223,6 @@
     smoothMouse[1] += (targetMouse[1] - smoothMouse[1]) * 0.05;
     smoothScroll += (targetScroll - smoothScroll) * 0.08;
 
-    // 1) Sky pass
     gl.disable(gl.BLEND);
     gl.useProgram(skyProg);
     gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
@@ -226,7 +233,6 @@
     gl.uniform2f(skyLoc.mouse, smoothMouse[0], smoothMouse[1]);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    // 2) Procedural terrain mesh + glowing vertex points
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.useProgram(terrainProg);
@@ -238,11 +244,11 @@
     gl.uniform2f(tLoc.mouse, smoothMouse[0], smoothMouse[1]);
     gl.uniform1f(tLoc.aspect, canvas.width / Math.max(1, canvas.height));
 
-    gl.uniform1f(tLoc.alpha, 0.24);
+    gl.uniform1f(tLoc.alpha, 0.38);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
     gl.drawElements(gl.LINES, lineIndices.length, gl.UNSIGNED_SHORT, 0);
 
-    gl.uniform1f(tLoc.alpha, 0.45);
+    gl.uniform1f(tLoc.alpha, 0.72);
     gl.drawArrays(gl.POINTS, 0, COLS * ROWS);
 
     requestAnimationFrame(render);
