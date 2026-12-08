@@ -1,4 +1,4 @@
-export type LoaderType = "vanilla" | "fabric" | "neoforge" | "horizon";
+export type LoaderType = "vanilla" | "fabric" | "neoforge" | "forge" | "horizon";
 
 export type NavTab = "home" | "instances" | "modrinth" | "settings";
 
@@ -24,6 +24,44 @@ export interface InstanceConfig {
   maxRamMb: number;
   javaPath: string | null;
   installedMods: InstalledMod[];
+  overrideRam?: boolean;
+  jvmArgs?: string | null;
+  windowWidth?: number | null;
+  windowHeight?: number | null;
+  fullscreen?: boolean;
+}
+
+export interface WorldEntry {
+  name: string;
+  sizeBytes: number;
+  modifiedEpoch: number;
+}
+
+export interface ScreenshotEntry {
+  name: string;
+  path: string;
+  sizeBytes: number;
+  modifiedEpoch: number;
+}
+
+export interface ModUpdateSummary {
+  checked: number;
+  updated: number;
+  updatedNames: string[];
+}
+
+export interface LauncherUpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  hasUpdate: boolean;
+  releaseUrl: string;
+  notes: string;
+}
+
+export interface HorizonUpdateInfo {
+  installed: boolean;
+  updateAvailable: boolean;
+  message: string;
 }
 
 export interface ElyBySession {

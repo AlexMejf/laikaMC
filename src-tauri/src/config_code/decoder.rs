@@ -139,6 +139,11 @@ pub async fn import_config_code(
         max_ram_mb: payload.jvm.max_ram_mb,
         java_path: None,
         installed_mods: Vec::new(),
+        override_ram: false,
+        jvm_args: None,
+        window_width: None,
+        window_height: None,
+        fullscreen: false,
     };
 
     state.save_instance(&instance).await?;

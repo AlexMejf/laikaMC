@@ -32,6 +32,7 @@ pub async fn install_modrinth_project(
     let loader_filter = match instance.loader_type {
         LoaderType::Fabric => Some("fabric"),
         LoaderType::NeoForge => Some("neoforge"),
+        LoaderType::Forge => Some("forge"),
         LoaderType::Vanilla | LoaderType::Horizon => None,
     };
 

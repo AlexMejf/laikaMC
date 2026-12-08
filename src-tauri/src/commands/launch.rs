@@ -10,6 +10,7 @@ use crate::launcher::args::{build_launch_args, LaunchArgContext};
 use crate::launcher::classpath::build_classpath;
 use crate::launcher::runner::spawn_game_process;
 use crate::loaders::fabric::resolve_fabric_loader;
+use crate::loaders::forge::resolve_forge_loader;
 use crate::loaders::horizon::launch_horizon_instance;
 use crate::loaders::neoforge::resolve_neoforge_loader;
 use crate::modrinth::installer::install_modrinth_project;
@@ -87,7 +88,7 @@ pub async fn launch_instance(
             .await?;
     download_assets(&state, &details.asset_index, Some(&emitter)).await?;
 
-    let (main_class, loader_jars, mut extra_jvm, extra_game) = match instance.loader_type {
+    let (main_class, loader_jars, mut extra_jvm, mut extra_game) = match instance.loader_type {
         LoaderType::Vanilla | LoaderType::Horizon => {
             (details.main_class.clone(), Vec::new(), Vec::new(), Vec::new())
         }
@@ -124,7 +125,42 @@ pub async fn launch_instance(
                 resolved.extra_game_args,
             )
         }
+        LoaderType::Forge => {
+            let resolved = resolve_forge_loader(
+                &state,
+                &instance.mc_version,
+                instance.loader_version.as_deref(),
+                &java_bin,
+                &natives_dir,
+                Some(&emitter),
+            )
+            .await?;
+            (
+                resolved.main_class,
+                resolved.libraries,
+                resolved.extra_jvm_args,
+                resolved.extra_game_args,
+            )
+        }
     };
+
+    if let Some(custom_jvm) = instance.jvm_args.as_deref() {
+        for tok in custom_jvm.split_whitespace() {
+            extra_jvm.push(tok.to_string());
+        }
+    }
+    if instance.fullscreen {
+        extra_game.push("--fullscreen".to_string());
+    } else {
+        if let Some(w) = instance.window_width.filter(|&v| v >= 320) {
+            extra_game.push("--width".to_string());
+            extra_game.push(w.to_string());
+        }
+        if let Some(h) = instance.window_height.filter(|&v| v >= 240) {
+            extra_game.push("--height".to_string());
+            extra_game.push(h.to_string());
+        }
+    }
 
     if use_elyby {
         let injector_jar = ensure_authlib_injector(&state, Some(&emitter)).await?;
@@ -137,7 +173,7 @@ pub async fn launch_instance(
         && settings.offline_skins_enabled
         && matches!(
             instance.loader_type,
-            LoaderType::Fabric | LoaderType::NeoForge
+            LoaderType::Fabric | LoaderType::NeoForge | LoaderType::Forge
         )
     {
         if !instance
@@ -164,6 +200,17 @@ pub async fn launch_instance(
 
     let classpath = build_classpath(&loader_jars, &vanilla_jars, &client_jar);
 
+    let (min_ram_mb, max_ram_mb) = if instance.override_ram {
+        (Some(instance.min_ram_mb), Some(instance.max_ram_mb))
+    } else if settings.custom_ram_enabled {
+        (
+            Some(settings.default_min_ram_mb),
+            Some(settings.default_max_ram_mb),
+        )
+    } else {
+        (None, None)
+    };
+
     let arg_ctx = LaunchArgContext {
         details: &details,
         auth: &auth,
@@ -173,8 +220,8 @@ pub async fn launch_instance(
         natives_dir: &natives_dir,
         classpath: &classpath,
         main_class: &main_class,
-        min_ram_mb: settings.custom_ram_enabled.then_some(settings.default_min_ram_mb),
-        max_ram_mb: settings.custom_ram_enabled.then_some(settings.default_max_ram_mb),
+        min_ram_mb,
+        max_ram_mb,
         extra_jvm_args: &extra_jvm,
         extra_game_args: &extra_game,
     };

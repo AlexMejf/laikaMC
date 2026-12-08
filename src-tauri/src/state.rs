@@ -15,6 +15,7 @@ pub enum LoaderType {
     Vanilla,
     Fabric,
     NeoForge,
+    Forge,
     Horizon,
 }
 
@@ -49,6 +50,16 @@ pub struct InstanceConfig {
     pub max_ram_mb: u32,
     pub java_path: Option<String>,
     pub installed_mods: Vec<InstalledMod>,
+    #[serde(default)]
+    pub override_ram: bool,
+    #[serde(default)]
+    pub jvm_args: Option<String>,
+    #[serde(default)]
+    pub window_width: Option<u32>,
+    #[serde(default)]
+    pub window_height: Option<u32>,
+    #[serde(default)]
+    pub fullscreen: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -15,6 +15,7 @@ interface ModrinthBrowserProps {
 
 const JAVA_CATEGORIES = [
   { id: "mod", label: "Mods" },
+  { id: "modpack", label: "Modpacks" },
   { id: "plugin", label: "Plugins" },
   { id: "shader", label: "Shaders" },
   { id: "resourcepack", label: "Resourcepacks" },
@@ -96,7 +97,9 @@ export function ModrinthBrowser({
   }, [query, projectType, onlyCompatible, isHorizon, activeInstance?.id]);
 
   const handleInstall = async (hit: ModrinthSearchHit) => {
-    if (!activeInstance) {
+    const isModpack =
+      projectType === "modpack" || hit.project_type === "modpack";
+    if (!isModpack && !activeInstance) {
       setError("Create or select an active instance first.");
       return;
     }
@@ -104,8 +107,20 @@ export function ModrinthBrowser({
     setError(null);
     setStatusMsg(null);
     try {
+      if (isModpack) {
+        const created = await tauriApi.installModpackProject(
+          hit.project_id,
+          null,
+          hit.title
+        );
+        setStatusMsg(
+          `Created modpack instance "${created.name}" (MC ${created.mcVersion} · ${created.loaderType}).`
+        );
+        onModInstalled();
+        return;
+      }
       const installed = await tauriApi.installModrinthMod(
-        activeInstance.id,
+        activeInstance!.id,
         hit.project_id
       );
       setStatusMsg(

@@ -1,4 +1,5 @@
 pub mod fabric;
+pub mod forge;
 pub mod horizon;
 pub mod horizon_mods;
 pub mod neoforge;

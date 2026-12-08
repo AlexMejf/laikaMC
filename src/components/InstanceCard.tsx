@@ -1,4 +1,4 @@
-import { Check, Share2, Trash2 } from "lucide-react";
+import { Check, FolderOpen, Share2, SlidersHorizontal, Trash2 } from "lucide-react";
 import type { InstanceConfig } from "../types/launcher";
 
 interface InstanceCardProps {
@@ -9,6 +9,8 @@ interface InstanceCardProps {
   defaultMaxRamMb: number;
   onSelect: () => void;
   onSetActive: () => void;
+  onOpenFolder: () => void;
+  onEdit: () => void;
   onExportCode: () => void;
   onDelete: () => void;
 }
@@ -21,6 +23,8 @@ export function InstanceCard({
   defaultMaxRamMb,
   onSelect,
   onSetActive,
+  onOpenFolder,
+  onEdit,
   onExportCode,
   onDelete,
 }: InstanceCardProps) {
@@ -48,6 +52,8 @@ export function InstanceCard({
             {instance.loaderVersion ? ` ${instance.loaderVersion}` : ""} ·{" "}
             {instance.loaderType === "horizon"
               ? "Native Rust"
+              : instance.overrideRam
+              ? `${instance.maxRamMb}MB RAM`
               : customRamEnabled
               ? `${defaultMaxRamMb}MB RAM`
               : "Auto RAM"}
@@ -71,6 +77,22 @@ export function InstanceCard({
               <Check className="h-3.5 w-3.5" />
             </button>
           )}
+          <button
+            type="button"
+            onClick={onOpenFolder}
+            title="Open instance folder"
+            className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
+          >
+            <FolderOpen className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onEdit}
+            title="Edit instance, worlds & screenshots"
+            className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+          </button>
           <button
             type="button"
             onClick={onExportCode}

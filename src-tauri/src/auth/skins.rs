@@ -111,7 +111,7 @@ pub async fn apply_catalog_skin(state: &AppState, texture_hash: &str) -> LaikaRe
                     LoaderType::Horizon | LoaderType::Vanilla => {
                         let _ = sync_skin_resourcepack(state, &dir).await;
                     }
-                    LoaderType::Fabric | LoaderType::NeoForge => {
+                    LoaderType::Fabric | LoaderType::NeoForge | LoaderType::Forge => {
                         let _ = sync_skin_to_instance(state, &dir, &username).await;
                     }
                 }

@@ -6,15 +6,20 @@ import type {
   FabricLoaderInfo,
   GameExitEvent,
   GameLogEvent,
+  HorizonUpdateInfo,
   InstalledMod,
   InstanceConfig,
   JavaInstallation,
   LauncherSettings,
+  LauncherUpdateInfo,
   LoaderType,
+  ModUpdateSummary,
   ModrinthSearchResponse,
   ProjectVersion,
+  ScreenshotEntry,
   SkinCatalogItem,
   VersionManifest,
+  WorldEntry,
 } from "../types/launcher";
 
 export const tauriApi = {
@@ -26,6 +31,9 @@ export const tauriApi = {
 
   getNeoforgeVersions: (mcVersion: string) =>
     invoke<string[]>("get_neoforge_versions", { mcVersion }),
+
+  getForgeVersions: (mcVersion: string) =>
+    invoke<string[]>("get_forge_versions", { mcVersion }),
 
   listInstances: () => invoke<InstanceConfig[]>("list_instances"),
 
@@ -58,6 +66,66 @@ export const tauriApi = {
 
   pickDataDirectory: (initialDir: string | null = null) =>
     invoke<string | null>("pick_data_directory", { initialDir }),
+
+  openInstanceFolder: (instanceId: string, subfolder: string | null = null) =>
+    invoke<void>("open_instance_folder", { instanceId, subfolder }),
+
+  openInstanceFile: (
+    instanceId: string,
+    subfolder: "screenshots" | "backups",
+    fileName: string
+  ) => invoke<void>("open_instance_file", { instanceId, subfolder, fileName }),
+
+  updateInstance: (params: {
+    instanceId: string;
+    name: string;
+    minRamMb: number;
+    maxRamMb: number;
+    overrideRam: boolean;
+    jvmArgs: string | null;
+    windowWidth: number | null;
+    windowHeight: number | null;
+    fullscreen: boolean;
+  }) => invoke<InstanceConfig>("update_instance", params),
+
+  duplicateInstance: (instanceId: string) =>
+    invoke<InstanceConfig>("duplicate_instance", { instanceId }),
+
+  listInstanceWorlds: (instanceId: string) =>
+    invoke<WorldEntry[]>("list_instance_worlds", { instanceId }),
+
+  backupInstanceWorld: (instanceId: string, worldName: string) =>
+    invoke<string>("backup_instance_world", { instanceId, worldName }),
+
+  listInstanceScreenshots: (instanceId: string) =>
+    invoke<ScreenshotEntry[]>("list_instance_screenshots", { instanceId }),
+
+  updateInstanceMods: (instanceId: string) =>
+    invoke<ModUpdateSummary>("update_instance_mods", { instanceId }),
+
+  importMrpackFile: (dataBase64: string, customName: string | null = null) =>
+    invoke<InstanceConfig>("import_mrpack_file", { dataBase64, customName }),
+
+  installModpackProject: (
+    projectId: string,
+    versionId: string | null = null,
+    customName: string | null = null
+  ) =>
+    invoke<InstanceConfig>("install_modpack_project", {
+      projectId,
+      versionId,
+      customName,
+    }),
+
+  checkLauncherUpdate: () =>
+    invoke<LauncherUpdateInfo>("check_launcher_update"),
+
+  checkHorizonUpdate: () => invoke<HorizonUpdateInfo>("check_horizon_update"),
+
+  resetHorizonRuntime: () => invoke<void>("reset_horizon_runtime"),
+
+  uploadCrashLog: (content: string) =>
+    invoke<string>("upload_crash_log", { content }),
 
   getSettings: () => invoke<LauncherSettings>("get_settings"),
 

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Info, Trash2, Upload } from "lucide-react";
+import { Info, RefreshCw, Trash2, Upload } from "lucide-react";
 import { t } from "../i18n";
 import type { InstanceConfig, LauncherLanguage } from "../types/launcher";
 
@@ -9,6 +9,7 @@ interface ModListPanelProps {
   onToggleMod: (projectId: string, enabled: boolean) => void;
   onRemoveMod: (projectId: string) => void;
   onUploadFiles: (files: FileList) => Promise<void>;
+  onUpdateMods: () => Promise<string | null>;
 }
 
 const TYPE_CHIP_STYLES: Record<string, string> = {
@@ -31,9 +32,12 @@ export function ModListPanel({
   onToggleMod,
   onRemoveMod,
   onUploadFiles,
+  onUpdateMods,
 }: ModListPanelProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [updatingMods, setUpdatingMods] = useState(false);
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -47,6 +51,25 @@ export function ModListPanel({
     }
   };
 
+  const handleUpdateClick = async () => {
+    setUpdatingMods(true);
+    setUpdateMsg(null);
+    try {
+      const msg = await onUpdateMods();
+      if (msg) setUpdateMsg(msg);
+    } finally {
+      setUpdatingMods(false);
+    }
+  };
+
+  const hasTrackedMods = Boolean(
+    selectedInstance &&
+      selectedInstance.loaderType !== "horizon" &&
+      selectedInstance.installedMods.some(
+        (m) => !m.isLocal && !m.projectId.startsWith("local-") && !m.projectId.startsWith("pack-")
+      )
+  );
+
   return (
     <section className="flex min-h-0 flex-col gap-2.5">
       <div className="flex shrink-0 items-center justify-between gap-2">
@@ -56,7 +79,20 @@ export function ModListPanel({
         </h3>
 
         {selectedInstance && (
-          <>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {hasTrackedMods && (
+              <button
+                type="button"
+                disabled={updatingMods}
+                onClick={() => void handleUpdateClick()}
+                className="glass-panel flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold text-zinc-200 transition-all hover:border-emerald-400/60 hover:text-emerald-300 disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${updatingMods ? "animate-spin" : ""}`}
+                />
+                {updatingMods ? "Checking..." : "Update Mods"}
+              </button>
+            )}
             <input
               ref={fileInputRef}
               type="file"
@@ -69,16 +105,22 @@ export function ModListPanel({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className="glass-panel flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold text-emerald-300 transition-all hover:border-emerald-400/60 hover:bg-emerald-500/15 disabled:opacity-50"
+              className="glass-panel flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold text-emerald-300 transition-all hover:border-emerald-400/60 hover:bg-emerald-500/15 disabled:opacity-50"
             >
               <Upload className="h-3.5 w-3.5" />
               {uploading
                 ? t(language, "instances.uploading")
                 : t(language, "instances.uploadMod")}
             </button>
-          </>
+          </div>
         )}
       </div>
+
+      {updateMsg && (
+        <div className="shrink-0 rounded-xl border border-emerald-500/35 bg-emerald-950/50 px-3 py-1.5 text-[11px] text-emerald-200">
+          {updateMsg}
+        </div>
+      )}
 
       {!selectedInstance || selectedInstance.installedMods.length === 0 ? (
         <div className="glass-subtle flex min-h-0 flex-1 items-center justify-center rounded-2xl p-6 text-center text-sm text-zinc-400">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Download, Play, Terminal } from "lucide-react";
+import { Download, Play } from "lucide-react";
+import { ConsolePanel } from "../components/ConsolePanel";
 import { GlassSelect } from "../components/GlassSelect";
 import { ProgressBar } from "../components/ProgressBar";
 import { t } from "../i18n";
@@ -180,32 +181,13 @@ export function Home({
       )}
 
       {consoleReady && logs.length > 0 && (
-        <section className="glass-subtle w-full max-w-md overflow-hidden rounded-2xl">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
-            <button
-              type="button"
-              onClick={() => setShowLogs((prev) => !prev)}
-              className="flex items-center gap-2 text-xs font-semibold text-zinc-200 hover:text-white"
-            >
-              <Terminal className="h-3.5 w-3.5 text-emerald-400" />
-              {showLogs
-                ? t(language, "home.hideConsole")
-                : `${t(language, "home.showConsole")} (${logs.length})`}
-            </button>
-            <button
-              type="button"
-              onClick={onClearLogs}
-              className="text-xs text-zinc-400 hover:text-white"
-            >
-              {t(language, "home.clear")}
-            </button>
-          </div>
-          {showLogs && (
-            <pre className="max-h-44 overflow-auto bg-zinc-950/70 p-3 font-mono text-[11px] leading-relaxed text-zinc-300">
-              {logs.join("\n")}
-            </pre>
-          )}
-        </section>
+        <ConsolePanel
+          language={language}
+          logs={logs}
+          showLogs={showLogs}
+          onToggleShow={() => setShowLogs((prev) => !prev)}
+          onClear={onClearLogs}
+        />
       )}
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Globe, RefreshCw, Save } from "lucide-react";
 import { LanguageFlagIcon } from "../components/LanguageFlagIcon";
 import { StorageSettingsCard } from "../components/StorageSettingsCard";
+import { UpdatesCard } from "../components/UpdatesCard";
 import { LANGUAGE_META, normalizeLanguage, t } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type {
@@ -144,6 +145,8 @@ export function Settings({ settings, onSave }: SettingsProps) {
           }
           onError={(msg) => setError(msg)}
         />
+
+        <UpdatesCard />
 
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">

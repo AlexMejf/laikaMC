@@ -39,6 +39,9 @@ pub fn run() {
     };
 
     if let Err(err) = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            show_main_window(app);
+        }))
         .manage(app_state)
         .setup(|app| {
             let show_item = MenuItem::with_id(app, "show", "Show LaikaMC", true, None::<&str>)?;
@@ -76,6 +79,7 @@ pub fn run() {
             commands::versions::get_minecraft_versions,
             commands::versions::get_fabric_versions,
             commands::versions::get_neoforge_versions,
+            commands::versions::get_forge_versions,
             commands::instances::list_instances,
             commands::instances::create_instance,
             commands::instances::delete_instance,
@@ -84,6 +88,20 @@ pub fn run() {
             commands::local_mods::import_local_mod,
             commands::local_mods::get_default_data_dir,
             commands::local_mods::pick_data_directory,
+            commands::instance_tools::open_instance_folder,
+            commands::instance_tools::open_instance_file,
+            commands::instance_tools::update_instance,
+            commands::instance_tools::duplicate_instance,
+            commands::instance_tools::list_instance_worlds,
+            commands::instance_tools::backup_instance_world,
+            commands::instance_tools::list_instance_screenshots,
+            commands::mod_updates::update_instance_mods,
+            commands::mod_updates::import_mrpack_file,
+            commands::mod_updates::install_modpack_project,
+            commands::updater::check_launcher_update,
+            commands::updater::check_horizon_update,
+            commands::updater::reset_horizon_runtime,
+            commands::updater::upload_crash_log,
             commands::instances::get_settings,
             commands::instances::save_settings,
             commands::instances::detect_java,
