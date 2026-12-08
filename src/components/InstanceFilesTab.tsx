@@ -1,4 +1,5 @@
 import { Archive, Camera, Globe2 } from "lucide-react";
+import { useLanguage } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type { ScreenshotEntry, WorldEntry } from "../types/launcher";
 
@@ -23,25 +24,27 @@ export function InstanceFilesTab({
   backingUp,
   onBackupWorld,
 }: InstanceFilesTabProps) {
+  const { tr } = useLanguage();
+
   return (
     <div className="space-y-5">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-300">
             <Globe2 className="h-3.5 w-3.5 text-emerald-400" />
-            Worlds ({worlds.length})
+            {tr("edit.worlds")} ({worlds.length})
           </h4>
           <button
             type="button"
             onClick={() => void tauriApi.openInstanceFolder(instanceId, "saves")}
             className="text-[11px] font-semibold text-emerald-300 hover:underline"
           >
-            Open saves/
+            {tr("home.open")} saves/
           </button>
         </div>
         {worlds.length === 0 ? (
           <p className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-zinc-400">
-            No saved worlds yet.
+            {tr("edit.noWorlds")}
           </p>
         ) : (
           <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/50">
@@ -65,7 +68,9 @@ export function InstanceFilesTab({
                   className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
                 >
                   <Archive className="h-3 w-3" />
-                  {backingUp === w.name ? "Zipping..." : "Backup ZIP"}
+                  {backingUp === w.name
+                    ? tr("edit.zipping")
+                    : tr("edit.backupZip")}
                 </button>
               </div>
             ))}
@@ -77,7 +82,7 @@ export function InstanceFilesTab({
         <div className="flex items-center justify-between">
           <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-300">
             <Camera className="h-3.5 w-3.5 text-emerald-400" />
-            Screenshots ({screenshots.length})
+            {tr("edit.screenshots")} ({screenshots.length})
           </h4>
           <button
             type="button"
@@ -86,12 +91,12 @@ export function InstanceFilesTab({
             }
             className="text-[11px] font-semibold text-emerald-300 hover:underline"
           >
-            Open screenshots/
+            {tr("home.open")} screenshots/
           </button>
         </div>
         {screenshots.length === 0 ? (
           <p className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-zinc-400">
-            No screenshots captured yet.
+            {tr("edit.noScreenshots")}
           </p>
         ) : (
           <div className="max-h-48 divide-y divide-white/10 overflow-y-auto rounded-xl border border-white/10 bg-zinc-950/50">
@@ -119,7 +124,7 @@ export function InstanceFilesTab({
                   }
                   className="shrink-0 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-zinc-200 hover:border-emerald-400/60"
                 >
-                  Open
+                  {tr("home.open")}
                 </button>
               </div>
             ))}

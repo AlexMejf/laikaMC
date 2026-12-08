@@ -1,4 +1,5 @@
 import { Download, ExternalLink, RefreshCw, X } from "lucide-react";
+import { useLanguage } from "../i18n";
 import type { DownloadProgress, LauncherUpdateInfo } from "../types/launcher";
 
 interface UpdateBannerProps {
@@ -18,6 +19,7 @@ export function UpdateBanner({
   onInstallNow,
   onDismiss,
 }: UpdateBannerProps) {
+  const { tr } = useLanguage();
   const pct =
     progress && progress.total > 0
       ? Math.min(100, Math.round((progress.completed / progress.total) * 100))
@@ -51,7 +53,7 @@ export function UpdateBanner({
               className="flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-zinc-950 hover:bg-emerald-400"
             >
               <Download className="h-3 w-3" />
-              Update & Restart
+              {tr("settings.updateRestart")}
             </button>
           )}
           {!installing && (

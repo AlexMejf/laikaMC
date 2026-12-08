@@ -87,7 +87,7 @@ pub async fn resolve_neoforge_loader(
 
     if !profile_json_path.is_file() {
         return Err(LaikaError::Launch(format!(
-            "El instalador de NeoForge no generó el perfil esperado: {}",
+            "NeoForge installer did not generate expected profile: {}",
             profile_json_path.display()
         )));
     }

@@ -70,7 +70,7 @@ pub async fn login_elyby(
     let clean_user = username_or_email.trim();
     if clean_user.is_empty() || password.is_empty() {
         return Err(LaikaError::Validation(
-            "Ingresa tu usuario/correo y contraseña de Ely.by".to_string(),
+            "Enter your Ely.by username/email and password".to_string(),
         ));
     }
 
@@ -89,7 +89,7 @@ pub async fn login_elyby(
             .await
             .ok()
             .and_then(|e| e.error_message)
-            .unwrap_or_else(|| "Credenciales de Ely.by inválidas".to_string());
+            .unwrap_or_else(|| "Invalid Ely.by credentials".to_string());
         return Err(LaikaError::Validation(msg));
     }
 

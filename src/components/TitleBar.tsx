@@ -1,8 +1,10 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Minus, X } from "lucide-react";
 import laikaLogo from "../assets/laikaLogo.svg";
+import { useLanguage } from "../i18n";
 
 export function TitleBar() {
+  const { tr } = useLanguage();
   const handleMinimize = () => {
     void getCurrentWindow().minimize();
   };
@@ -46,7 +48,7 @@ export function TitleBar() {
         <button
           type="button"
           onClick={handleMinimize}
-          title="Minimize"
+          title={tr("titlebar.minimize")}
           className="flex h-7 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-zinc-100"
         >
           <Minus className="h-3.5 w-3.5" />
@@ -54,7 +56,7 @@ export function TitleBar() {
         <button
           type="button"
           onClick={handleClose}
-          title="Close"
+          title={tr("titlebar.close")}
           className="flex h-7 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-red-500/80 hover:text-white"
         >
           <X className="h-3.5 w-3.5" />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Download, Search, X } from "lucide-react";
+import { useLanguage } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type {
   InstanceConfig,
@@ -32,6 +33,7 @@ export function ModrinthBrowser({
   activeInstance,
   onModInstalled,
 }: ModrinthBrowserProps) {
+  const { tr } = useLanguage();
   const isHorizon = activeInstance?.loaderType === "horizon";
   const categories = isHorizon ? HORIZON_CATEGORIES : JAVA_CATEGORIES;
   const [query, setQuery] = useState("");
@@ -100,7 +102,7 @@ export function ModrinthBrowser({
     const isModpack =
       projectType === "modpack" || hit.project_type === "modpack";
     if (!isModpack && !activeInstance) {
-      setError("Create or select an active instance first.");
+      setError(tr("explore.selectInstance"));
       return;
     }
     setInstallingId(hit.project_id);
@@ -199,7 +201,7 @@ export function ModrinthBrowser({
                 : "glass-subtle text-zinc-300 hover:bg-white/10"
             }`}
           >
-            {onlyCompatible ? "Compatible only" : "All versions"}
+            {onlyCompatible ? tr("explore.compatibleOnly") : "All versions"}
           </button>
         )}
       </div>
@@ -210,7 +212,7 @@ export function ModrinthBrowser({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search mods, plugins, shaders, or resourcepacks..."
+          placeholder={tr("explore.searchPlaceholder")}
           className="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-400 focus:outline-none"
         />
         {query && (
@@ -238,7 +240,11 @@ export function ModrinthBrowser({
 
       {loading ? (
         <p className="py-8 text-center text-sm text-zinc-300">
-          Searching content...
+          {tr("explore.loading")}
+        </p>
+      ) : results.length === 0 ? (
+        <p className="py-8 text-center text-sm text-zinc-400">
+          {tr("explore.noResults")}
         </p>
       ) : (
         <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-2xl">
@@ -269,7 +275,7 @@ export function ModrinthBrowser({
                         {hit.title}
                       </h3>
                       <span className="text-xs text-zinc-400">
-                        by {hit.author}
+                        {tr("explore.by")} {hit.author}
                       </span>
                     </div>
                     <p className="mt-0.5 truncate text-xs text-zinc-300">
@@ -280,7 +286,10 @@ export function ModrinthBrowser({
 
                 <button
                   type="button"
-                  disabled={!activeInstance || installingId === hit.project_id}
+                  disabled={
+                    (projectType !== "modpack" && !activeInstance) ||
+                    installingId === hit.project_id
+                  }
                   onClick={() => handleInstall(hit)}
                   className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
                     isInstalled
@@ -290,10 +299,8 @@ export function ModrinthBrowser({
                 >
                   <Download className="h-3.5 w-3.5" />
                   {installingId === hit.project_id
-                    ? "Installing..."
-                    : isInstalled
-                    ? "Reinstall"
-                    : "Install"}
+                    ? tr("explore.installing")
+                    : tr("explore.install")}
                 </button>
               </div>
             );

@@ -17,18 +17,18 @@ use uuid::Uuid;
 pub fn decode_config_code(raw: &str) -> LaikaResult<ConfigCodePayload> {
     let trimmed = raw.trim();
     let encoded = trimmed.strip_prefix(CONFIG_CODE_PREFIX).ok_or_else(|| {
-        LaikaError::ConfigCode("El código debe comenzar con 'CFG1_'".to_string())
+        LaikaError::ConfigCode("Code must start with 'CFG1_'".to_string())
     })?;
 
     if encoded.is_empty() || encoded.len() > 128 * 1024 {
         return Err(LaikaError::ConfigCode(
-            "Longitud de código inválida".to_string(),
+            "Invalid code length".to_string(),
         ));
     }
 
     let compressed = URL_SAFE_NO_PAD
         .decode(encoded)
-        .map_err(|e| LaikaError::ConfigCode(format!("Base64URL inválido: {e}")))?;
+        .map_err(|e| LaikaError::ConfigCode(format!("Invalid Base64URL: {e}")))?;
 
     let decoder = DeflateDecoder::new(compressed.as_slice());
     let mut limited = decoder.take((MAX_DECOMPRESSED_BYTES + 1) as u64);
@@ -39,12 +39,12 @@ pub fn decode_config_code(raw: &str) -> LaikaResult<ConfigCodePayload> {
 
     if decompressed.len() > MAX_DECOMPRESSED_BYTES {
         return Err(LaikaError::ConfigCode(
-            "El código excede el tamaño máximo permitido tras descomprimir".to_string(),
+            "Code exceeds maximum allowed decompressed size".to_string(),
         ));
     }
 
     let payload: ConfigCodePayload = serde_json::from_slice(&decompressed)
-        .map_err(|e| LaikaError::ConfigCode(format!("JSON inválido dentro del código: {e}")))?;
+        .map_err(|e| LaikaError::ConfigCode(format!("Invalid JSON inside code: {e}")))?;
 
     validate_payload(&payload)?;
     Ok(payload)
@@ -53,21 +53,21 @@ pub fn decode_config_code(raw: &str) -> LaikaResult<ConfigCodePayload> {
 pub fn validate_payload(payload: &ConfigCodePayload) -> LaikaResult<()> {
     if payload.v != CONFIG_CODE_VERSION {
         return Err(LaikaError::ConfigCode(format!(
-            "Versión de código no soportada: {}",
+            "Unsupported code version: {}",
             payload.v
         )));
     }
 
     if !is_safe_token(&payload.mc, 32) {
         return Err(LaikaError::ConfigCode(
-            "Versión de Minecraft inválida en el código".to_string(),
+            "Invalid Minecraft version in code".to_string(),
         ));
     }
 
     if let Some(ver) = &payload.loader.version {
         if !is_safe_token(ver, 48) {
             return Err(LaikaError::ConfigCode(
-                "Versión de loader inválida en el código".to_string(),
+                "Invalid loader version in code".to_string(),
             ));
         }
     }
@@ -77,20 +77,20 @@ pub fn validate_payload(payload: &ConfigCodePayload) -> LaikaResult<()> {
         || payload.jvm.min_ram_mb > payload.jvm.max_ram_mb
     {
         return Err(LaikaError::ConfigCode(
-            "Rangos de RAM fuera de límites seguros (512MB - 65536MB)".to_string(),
+            "RAM range out of safe bounds (512MB - 65536MB)".to_string(),
         ));
     }
 
     if payload.mods.len() > MAX_MODS_PER_CODE {
         return Err(LaikaError::ConfigCode(format!(
-            "Demasiados mods en un solo código (máx. {MAX_MODS_PER_CODE})"
+            "Too many mods in a single code (max {MAX_MODS_PER_CODE})"
         )));
     }
 
     for entry in &payload.mods {
         if !is_safe_modrinth_id(&entry.p) || !is_safe_modrinth_id(&entry.ver) {
             return Err(LaikaError::ConfigCode(format!(
-                "Identificador de mod inválido: {}/{}",
+                "Invalid mod identifier: {}/{}",
                 entry.p, entry.ver
             )));
         }

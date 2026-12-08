@@ -70,7 +70,7 @@ pub async fn install_modrinth_project(
                     .next()
                     .ok_or_else(|| {
                         LaikaError::Modrinth(format!(
-                            "No se encontró versión compatible para {}",
+                            "No compatible version found for {}",
                             project.title
                         ))
                     })?
@@ -83,7 +83,7 @@ pub async fn install_modrinth_project(
             .find(|f| f.primary)
             .or_else(|| version.files.first())
             .ok_or_else(|| {
-                LaikaError::Modrinth(format!("La versión {} no contiene archivos", version.id))
+                LaikaError::Modrinth(format!("Version {} contains no files", version.id))
             })?;
 
         let folder_name = target_folder_for_type(&project.project_type);

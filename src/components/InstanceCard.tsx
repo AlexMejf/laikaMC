@@ -1,4 +1,5 @@
 import { Check, FolderOpen, Share2, SlidersHorizontal, Trash2 } from "lucide-react";
+import { useLanguage } from "../i18n";
 import type { InstanceConfig } from "../types/launcher";
 
 interface InstanceCardProps {
@@ -28,6 +29,8 @@ export function InstanceCard({
   onExportCode,
   onDelete,
 }: InstanceCardProps) {
+  const { tr } = useLanguage();
+
   return (
     <div
       onClick={onSelect}
@@ -43,7 +46,7 @@ export function InstanceCard({
             <h3 className="text-sm font-bold text-white">{instance.name}</h3>
             {isActive && (
               <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold uppercase text-zinc-950">
-                Active
+                {tr("card.active")}
               </span>
             )}
           </div>
@@ -56,10 +59,10 @@ export function InstanceCard({
               ? `${instance.maxRamMb}MB RAM`
               : customRamEnabled
               ? `${defaultMaxRamMb}MB RAM`
-              : "Auto RAM"}
+              : tr("home.autoRam")}
           </p>
           <p className="mt-1 text-xs text-zinc-400">
-            {instance.installedMods.length} mods/plugins installed
+            {instance.installedMods.length} {tr("card.installedCount")}
           </p>
         </div>
 
@@ -71,7 +74,7 @@ export function InstanceCard({
             <button
               type="button"
               onClick={onSetActive}
-              title="Set as active"
+              title={tr("card.setActive")}
               className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
             >
               <Check className="h-3.5 w-3.5" />
@@ -80,7 +83,7 @@ export function InstanceCard({
           <button
             type="button"
             onClick={onOpenFolder}
-            title="Open instance folder"
+            title={tr("card.openFolder")}
             className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
           >
             <FolderOpen className="h-3.5 w-3.5" />
@@ -88,7 +91,7 @@ export function InstanceCard({
           <button
             type="button"
             onClick={onEdit}
-            title="Edit instance, worlds & screenshots"
+            title={tr("card.edit")}
             className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -96,7 +99,7 @@ export function InstanceCard({
           <button
             type="button"
             onClick={onExportCode}
-            title="Export CFG1 code"
+            title={tr("card.exportCfg")}
             className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
           >
             <Share2 className="h-3.5 w-3.5" />
@@ -104,7 +107,7 @@ export function InstanceCard({
           <button
             type="button"
             onClick={onDelete}
-            title="Delete instance"
+            title={tr("card.delete")}
             className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-400 transition-colors hover:border-red-400/60 hover:bg-red-500/20 hover:text-red-300"
           >
             <Trash2 className="h-3.5 w-3.5" />

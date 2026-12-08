@@ -250,7 +250,9 @@ export function Instances({
             className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-white transition-all hover:border-emerald-400/60 hover:bg-white/10 disabled:opacity-50"
           >
             <PackagePlus className="h-4 w-4 text-emerald-400" />
-            {importingPack ? "Importing..." : "Import .mrpack"}
+            {importingPack
+              ? t(language, "instances.importing")
+              : t(language, "instances.importMrpack")}
           </button>
           <button
             type="button"

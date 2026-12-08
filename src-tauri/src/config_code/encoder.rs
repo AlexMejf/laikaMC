@@ -16,10 +16,10 @@ pub fn encode_config_code(payload: &ConfigCodePayload) -> LaikaResult<String> {
     let mut encoder = DeflateEncoder::new(Vec::new(), Compression::best());
     encoder
         .write_all(&json_bytes)
-        .map_err(|e| LaikaError::ConfigCode(format!("Error al comprimir: {e}")))?;
+        .map_err(|e| LaikaError::ConfigCode(format!("Compression error: {e}")))?;
     let compressed = encoder
         .finish()
-        .map_err(|e| LaikaError::ConfigCode(format!("Error al finalizar compresión: {e}")))?;
+        .map_err(|e| LaikaError::ConfigCode(format!("Failed to finalize compression: {e}")))?;
 
     let encoded = URL_SAFE_NO_PAD.encode(compressed);
     Ok(format!("{CONFIG_CODE_PREFIX}{encoded}"))

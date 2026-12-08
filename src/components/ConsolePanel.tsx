@@ -94,7 +94,7 @@ export function ConsolePanel({
             ) : (
               <Copy className="h-3 w-3" />
             )}
-            {copied ? "Copied" : "Copy"}
+            {copied ? t(language, "home.copied") : t(language, "home.copy")}
           </button>
 
           <button
@@ -104,7 +104,7 @@ export function ConsolePanel({
             className="flex items-center gap-1 rounded-md border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
           >
             <UploadCloud className="h-3 w-3" />
-            {uploading ? "Uploading..." : "mclo.gs"}
+            {uploading ? t(language, "home.uploading") : "mclo.gs"}
           </button>
 
           <button
@@ -119,14 +119,16 @@ export function ConsolePanel({
 
       {uploadedUrl && (
         <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-emerald-950/50 px-4 py-1.5 text-[11px] text-emerald-200">
-          <span className="truncate">Log uploaded & copied: {uploadedUrl}</span>
+          <span className="truncate">
+            {t(language, "home.logUploaded")} {uploadedUrl}
+          </span>
           <a
             href={uploadedUrl}
             target="_blank"
             rel="noreferrer"
             className="flex shrink-0 items-center gap-1 font-bold text-emerald-300 hover:underline"
           >
-            Open
+            {t(language, "home.open")}
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>

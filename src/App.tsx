@@ -5,7 +5,7 @@ import { Sidebar } from "./components/Sidebar";
 import { SplashScreen } from "./components/SplashScreen";
 import { TitleBar } from "./components/TitleBar";
 import { UpdateBanner } from "./components/UpdateBanner";
-import { normalizeLanguage } from "./i18n";
+import { LanguageProvider, normalizeLanguage } from "./i18n";
 import { Home } from "./pages/Home";
 import { Instances } from "./pages/Instances";
 import { ModrinthPage } from "./pages/ModrinthPage";
@@ -164,6 +164,7 @@ export function App() {
   };
 
   return (
+    <LanguageProvider language={language}>
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-zinc-950 text-zinc-100">
       <div
         className="pointer-events-none fixed inset-0 scale-105 bg-cover bg-center blur-md brightness-[0.42]"
@@ -278,6 +279,7 @@ export function App() {
         <SplashScreen exiting={splashStage === "exiting"} />
       )}
     </div>
+    </LanguageProvider>
   );
 }
 

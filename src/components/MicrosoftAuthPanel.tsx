@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ExternalLink, Loader2, LogOut } from "lucide-react";
+import { useLanguage } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type { LauncherSettings } from "../types/launcher";
 
@@ -16,6 +17,7 @@ export function MicrosoftAuthPanel({
 }: MicrosoftAuthPanelProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { tr } = useLanguage();
 
   const handleBrowserLogin = async () => {
     setError(null);
@@ -49,15 +51,12 @@ export function MicrosoftAuthPanel({
       <div className="space-y-4">
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/35 p-4 text-xs text-emerald-100">
           <p className="font-bold text-white">
-            Signed in with Microsoft: {settings.microsoftSession.username}
+            {tr("profile.msSignedIn")} {settings.microsoftSession.username}
           </p>
           <p className="mt-1 font-mono text-[11px] text-emerald-300/90">
             UUID: {settings.microsoftSession.uuid}
           </p>
-          <p className="mt-2 text-zinc-300">
-            Your tokens refresh automatically when launching Minecraft, allowing
-            you to join official servers with your official skin.
-          </p>
+          <p className="mt-2 text-zinc-300">{tr("profile.msDesc")}</p>
         </div>
 
         <div className="flex justify-end">
@@ -68,7 +67,7 @@ export function MicrosoftAuthPanel({
             className="flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-red-950/50 px-4 py-2 text-xs font-bold text-red-200 hover:bg-red-900/60"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Sign out of Microsoft
+            {tr("profile.msSignOut")}
           </button>
         </div>
       </div>
@@ -78,9 +77,7 @@ export function MicrosoftAuthPanel({
   return (
     <div className="space-y-4">
       <p className="text-xs leading-relaxed text-zinc-300">
-        Your browser will open the official <strong>Microsoft</strong> sign-in
-        page and return automatically to <strong>LaikaMC</strong> once
-        confirmed.
+        {tr("profile.msBrowserHint")}
       </p>
 
       <button
@@ -92,12 +89,12 @@ export function MicrosoftAuthPanel({
         {busy ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Waiting for confirmation in your browser...
+            {tr("profile.msWaiting")}
           </>
         ) : (
           <>
             <ExternalLink className="h-4 w-4" />
-            Sign in with Microsoft
+            {tr("profile.msSignIn")}
           </>
         )}
       </button>

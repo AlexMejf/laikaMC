@@ -7,6 +7,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { useLanguage } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type {
   InstanceConfig,
@@ -48,6 +49,7 @@ export function EditInstanceModal({
   const [backingUp, setBackingUp] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { tr } = useLanguage();
 
   useEffect(() => {
     if (tab !== "files") return;
@@ -155,7 +157,7 @@ export function EditInstanceModal({
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              General
+              {tr("edit.general")}
             </button>
             <button
               type="button"
@@ -167,7 +169,7 @@ export function EditInstanceModal({
               }`}
             >
               <Globe2 className="h-3.5 w-3.5" />
-              Worlds & Screenshots
+              {tr("edit.files")}
             </button>
           </div>
 
@@ -177,7 +179,7 @@ export function EditInstanceModal({
             className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:border-emerald-400/60"
           >
             <FolderOpen className="h-3.5 w-3.5 text-emerald-400" />
-            Open Folder
+            {tr("edit.openFolder")}
           </button>
         </div>
 
@@ -197,7 +199,7 @@ export function EditInstanceModal({
             <form onSubmit={handleSave} className="space-y-4">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-zinc-300">
-                  Instance Name
+                  {tr("edit.instanceName")}
                 </label>
                 <input
                   type="text"
@@ -214,10 +216,10 @@ export function EditInstanceModal({
                   <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
                     <div>
                       <span className="block text-xs font-semibold text-white">
-                        Custom RAM for this instance
+                        {tr("edit.customRam")}
                       </span>
                       <span className="text-[11px] text-zinc-400">
-                        Overrides global RAM settings when launching.
+                        {tr("edit.customRamDesc")}
                       </span>
                     </div>
                     <input
@@ -232,7 +234,7 @@ export function EditInstanceModal({
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="mb-1 block text-xs text-zinc-300">
-                          Min RAM (MB)
+                          {tr("edit.minRam")}
                         </label>
                         <input
                           type="number"
@@ -246,7 +248,7 @@ export function EditInstanceModal({
                       </div>
                       <div>
                         <label className="mb-1 block text-xs text-zinc-300">
-                          Max RAM (MB)
+                          {tr("edit.maxRam")}
                         </label>
                         <input
                           type="number"
@@ -263,7 +265,7 @@ export function EditInstanceModal({
 
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-zinc-300">
-                      Custom JVM Arguments
+                      {tr("edit.jvmArgs")}
                     </label>
                     <input
                       type="text"
@@ -277,7 +279,7 @@ export function EditInstanceModal({
                   <div className="space-y-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
                     <label className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-white">
-                        Start in Fullscreen
+                        {tr("edit.fullscreen")}
                       </span>
                       <input
                         type="checkbox"
@@ -291,7 +293,7 @@ export function EditInstanceModal({
                         <input
                           type="number"
                           min={320}
-                          placeholder="Width (e.g. 1280)"
+                          placeholder={tr("edit.widthPlaceholder")}
                           value={windowWidth}
                           onChange={(e) => setWindowWidth(e.target.value)}
                           className="rounded-xl border border-white/15 bg-zinc-950/70 px-3 py-1.5 font-mono text-xs text-white"
@@ -299,7 +301,7 @@ export function EditInstanceModal({
                         <input
                           type="number"
                           min={240}
-                          placeholder="Height (e.g. 720)"
+                          placeholder={tr("edit.heightPlaceholder")}
                           value={windowHeight}
                           onChange={(e) => setWindowHeight(e.target.value)}
                           className="rounded-xl border border-white/15 bg-zinc-950/70 px-3 py-1.5 font-mono text-xs text-white"
@@ -318,7 +320,7 @@ export function EditInstanceModal({
                   className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:border-emerald-400/60 disabled:opacity-40"
                 >
                   <Copy className="h-3.5 w-3.5" />
-                  Duplicate
+                  {tr("edit.duplicate")}
                 </button>
                 <button
                   type="submit"
@@ -326,7 +328,7 @@ export function EditInstanceModal({
                   className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-40"
                 >
                   <Save className="h-3.5 w-3.5" />
-                  Save Changes
+                  {tr("edit.saveChanges")}
                 </button>
               </div>
             </form>

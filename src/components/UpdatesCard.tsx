@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Download, ExternalLink, RefreshCw, Sparkles } from "lucide-react";
+import { useLanguage } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type { HorizonUpdateInfo, LauncherUpdateInfo } from "../types/launcher";
 
@@ -15,6 +16,7 @@ export function UpdatesCard() {
     null
   );
   const [error, setError] = useState<string | null>(null);
+  const { tr } = useLanguage();
 
   const handleCheckLauncher = async () => {
     setCheckingLauncher(true);
@@ -64,7 +66,7 @@ export function UpdatesCard() {
       <div className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-emerald-400" />
         <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-          Updates (LaikaMC & Horizon)
+          {tr("settings.updates")}
         </h3>
       </div>
 
@@ -78,7 +80,9 @@ export function UpdatesCard() {
           <RefreshCw
             className={`h-3.5 w-3.5 ${checkingLauncher ? "animate-spin" : ""}`}
           />
-          {checkingLauncher ? "Checking..." : "Check LaikaMC Update"}
+          {checkingLauncher
+            ? tr("instances.checking")
+            : tr("settings.checkLauncher")}
         </button>
 
         <button
@@ -90,7 +94,9 @@ export function UpdatesCard() {
           <RefreshCw
             className={`h-3.5 w-3.5 ${checkingHorizon ? "animate-spin" : ""}`}
           />
-          {checkingHorizon ? "Checking..." : "Check Horizon Nightly"}
+          {checkingHorizon
+            ? tr("instances.checking")
+            : tr("settings.checkHorizon")}
         </button>
       </div>
 
@@ -130,7 +136,9 @@ export function UpdatesCard() {
                   className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  {installingLauncher ? "Updating..." : "Install & Restart"}
+                  {installingLauncher
+                    ? tr("instances.checking")
+                    : tr("settings.installRestart")}
                 </button>
               )}
               <a
@@ -158,7 +166,9 @@ export function UpdatesCard() {
               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" />
-              {resettingHorizon ? "Updating..." : "Queue Update"}
+              {resettingHorizon
+                ? tr("instances.checking")
+                : tr("settings.queueUpdate")}
             </button>
           )}
         </div>

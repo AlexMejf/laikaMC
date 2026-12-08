@@ -82,7 +82,7 @@ pub async fn search_skin_catalog(
 pub async fn apply_catalog_skin(state: &AppState, texture_hash: &str) -> LaikaResult<()> {
     if !is_valid_texture_hash(texture_hash) {
         return Err(LaikaError::Validation(
-            "Hash de textura de skin inválido".to_string(),
+            "Invalid skin texture hash".to_string(),
         ));
     }
 

@@ -106,7 +106,7 @@ pub async fn resolve_and_download_libraries(
                     .clone()
                     .or_else(|| maven_name_to_path(&lib.name))
                     .ok_or_else(|| {
-                        LaikaError::Other(format!("Ruta Maven inválida: {}", lib.name))
+                        LaikaError::Other(format!("Invalid Maven path: {}", lib.name))
                     })?;
                 let dest = lib_root.join(&rel_path);
                 classpath_jars.push(dest.clone());

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, Copy, Download, X } from "lucide-react";
+import { useLanguage } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type { ConfigCodePayload, InstanceConfig } from "../types/launcher";
 
@@ -22,6 +23,7 @@ export function ConfigCodeModal({
   const [preview, setPreview] = useState<ConfigCodePayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const { tr } = useLanguage();
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(exportedCode);
@@ -60,8 +62,8 @@ export function ConfigCodeModal({
         <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
           <h2 className="text-base font-bold text-white">
             {mode === "export"
-              ? "Configuration Code (CFG1)"
-              : "Import Configuration Code"}
+              ? tr("cfg.exportTitle")
+              : tr("cfg.importTitle")}
           </h2>
           <button
             type="button"
@@ -75,8 +77,7 @@ export function ConfigCodeModal({
         {mode === "export" ? (
           <div className="space-y-4">
             <p className="text-xs text-zinc-300">
-              Share this code to replicate the version, loader, RAM, and mods
-              without transferring any files.
+              {tr("cfg.exportDesc")}
             </p>
             <textarea
               readOnly
@@ -93,12 +94,12 @@ export function ConfigCodeModal({
                 {copied ? (
                   <>
                     <Check className="h-4 w-4" />
-                    Copied
+                    {tr("home.copied")}
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    Copy Code
+                    {tr("cfg.copyCode")}
                   </>
                 )}
               </button>
@@ -108,7 +109,7 @@ export function ConfigCodeModal({
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
-                Paste a CFG1_... code
+                {tr("cfg.pasteLabel")}
               </label>
               <textarea
                 value={rawCode}
@@ -125,7 +126,7 @@ export function ConfigCodeModal({
                 onClick={handlePreview}
                 className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-zinc-100 hover:border-emerald-400/60 hover:bg-white/10"
               >
-                Validate &amp; Preview
+                {tr("cfg.validate")}
               </button>
             </div>
 
@@ -154,7 +155,7 @@ export function ConfigCodeModal({
 
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
-                    New instance name
+                    {tr("cfg.newName")}
                   </label>
                   <input
                     type="text"
@@ -171,9 +172,7 @@ export function ConfigCodeModal({
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:opacity-50"
                 >
                   <Download className="h-4 w-4" />
-                  {loading
-                    ? "Creating instance & downloading mods..."
-                    : "Confirm & Install"}
+                  {loading ? tr("cfg.importing") : tr("cfg.confirm")}
                 </button>
               </div>
             )}

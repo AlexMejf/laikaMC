@@ -90,7 +90,9 @@ export function ModListPanel({
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${updatingMods ? "animate-spin" : ""}`}
                 />
-                {updatingMods ? "Checking..." : "Update Mods"}
+                {updatingMods
+                  ? t(language, "instances.checking")
+                  : t(language, "instances.updateMods")}
               </button>
             )}
             <input
