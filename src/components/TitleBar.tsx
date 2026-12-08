@@ -20,12 +20,17 @@ export function TitleBar() {
         data-tauri-drag-region
         className="flex items-center gap-2 text-xs font-semibold tracking-wide text-zinc-300"
       >
-        <img
-          src={laikaLogo}
-          alt="LaikaMC"
+        <span
           data-tauri-drag-region
-          className="h-7 w-7 shrink-0 object-contain invert"
-        />
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white p-0.5 shadow-sm ring-1 ring-white/40"
+        >
+          <img
+            src={laikaLogo}
+            alt="LaikaMC"
+            data-tauri-drag-region
+            className="h-full w-full object-contain"
+          />
+        </span>
         <span data-tauri-drag-region className="text-zinc-100">
           LaikaMC
         </span>
