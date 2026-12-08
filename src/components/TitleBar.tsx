@@ -1,0 +1,56 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { Minus, X } from "lucide-react";
+
+export function TitleBar() {
+  const handleMinimize = () => {
+    void getCurrentWindow().minimize();
+  };
+
+  const handleClose = () => {
+    void getCurrentWindow().close();
+  };
+
+  return (
+    <header
+      data-tauri-drag-region
+      className="flex h-10 shrink-0 items-center justify-between border-b border-white/10 bg-zinc-950/60 px-4 backdrop-blur-xl"
+    >
+      <div
+        data-tauri-drag-region
+        className="flex items-center gap-2.5 text-xs font-semibold tracking-wide text-zinc-300"
+      >
+        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-emerald-500 text-[11px] font-black text-zinc-950 shadow-sm shadow-emerald-500/40">
+          L
+        </span>
+        <span data-tauri-drag-region className="text-zinc-100">
+          LaikaMC
+        </span>
+        <span
+          data-tauri-drag-region
+          className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] text-zinc-400"
+        >
+          v0.1.0
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={handleMinimize}
+          title="Minimizar"
+          className="flex h-7 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-zinc-100"
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleClose}
+          title="Cerrar"
+          className="flex h-7 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-red-500/80 hover:text-white"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </header>
+  );
+}

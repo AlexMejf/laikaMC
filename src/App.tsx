@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useState } from "react";
+import bgWallpaper from "./assets/bg.webp";
+import { ProfileModal } from "./components/ProfileModal";
+import { Sidebar } from "./components/Sidebar";
+import { TitleBar } from "./components/TitleBar";
+import { Home } from "./pages/Home";
+import { Instances } from "./pages/Instances";
+import { ModrinthPage } from "./pages/ModrinthPage";
+import { Settings } from "./pages/Settings";
+import { tauriApi } from "./services/tauri";
+import type {
+  DownloadProgress,
+  InstanceConfig,
+  LauncherSettings,
+  NavTab,
+} from "./types/launcher";
+
+const DEFAULT_SETTINGS: LauncherSettings = {
+  offlineMode: true,
+  offlineUsername: "Player",
+  defaultMinRamMb: 1024,
+  defaultMaxRamMb: 4096,
+  javaPathOverride: null,
+  activeInstanceId: null,
+  hideOnLaunch: true,
+  customRamEnabled: false,
+  offlineSkinsEnabled: true,
+  selectedSkinHash: null,
+  elybySession: null,
+  microsoftSession: null,
+  microsoftClientId: null,
+};
+
+export function App() {
+  const [activeTab, setActiveTab] = useState<NavTab>("home");
+  const [instances, setInstances] = useState<InstanceConfig[]>([]);
+  const [settings, setSettings] = useState<LauncherSettings>(DEFAULT_SETTINGS);
+  const [progress, setProgress] = useState<DownloadProgress | null>(null);
+  const [launchState, setLaunchState] = useState<
+    "idle" | "starting" | "running"
+  >("idle");
+  const [launchError, setLaunchError] = useState<string | null>(null);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const loadData = useCallback(async () => {
+    const [instList, loadedSettings] = await Promise.all([
+      tauriApi.listInstances(),
+      tauriApi.getSettings(),
+    ]);
+    setInstances(instList);
+    setSettings(loadedSettings);
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+
+    const unlistenPromises = [
+      tauriApi.onDownloadProgress((p) => setProgress(p)),
+      tauriApi.onGameLog((ev) =>
+        setLogs((prev) => [...prev.slice(-399), `[${ev.stream}] ${ev.line}`])
+      ),
+      tauriApi.onGameExit((ev) => {
+        setLaunchState("idle");
+        setProgress(null);
+        setLogs((prev) => [
+          ...prev.slice(-399),
+          `[sistema] Proceso finalizado (código: ${ev.code ?? "desconocido"})`,
+        ]);
+      }),
+    ];
+
+    return () => {
+      for (const p of unlistenPromises) {
+        void p.then((fn) => fn());
+      }
+    };
+  }, [loadData]);
+
+  const activeInstance =
+    instances.find((i) => i.id === settings.activeInstanceId) ??
+    instances[0] ??
+    null;
+
+  const handleSaveSettings = async (updated: LauncherSettings) => {
+    const saved = await tauriApi.saveSettings(updated);
+    setSettings(saved);
+  };
+
+  const handleSelectInstance = async (id: string) => {
+    await handleSaveSettings({ ...settings, activeInstanceId: id });
+  };
+
+  const handleLaunch = async () => {
+    if (!activeInstance) return;
+    setLaunchError(null);
+    setLaunchState("starting");
+    setLogs([`[sistema] Lanzando ${activeInstance.name}...`]);
+    try {
+      const pid = await tauriApi.launchInstance(activeInstance.id);
+      setLogs((prev) => [...prev, `[sistema] Minecraft iniciado (PID ${pid})`]);
+      setProgress(null);
+      setLaunchState("running");
+    } catch (err) {
+      setLaunchError(String(err));
+      setLaunchState("idle");
+      setProgress(null);
+    }
+  };
+
+  return (
+    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-zinc-950 text-zinc-100">
+      <div
+        className="pointer-events-none fixed inset-0 scale-105 bg-cover bg-center blur-md brightness-[0.42]"
+        style={{ backgroundImage: `url(${bgWallpaper})` }}
+      />
+      <div className="pointer-events-none fixed inset-0 bg-gradient-to-br from-zinc-950/65 via-zinc-950/40 to-emerald-950/35" />
+
+      <div className="relative z-10 flex h-full w-full flex-col overflow-hidden">
+        <TitleBar />
+
+        <div className="flex flex-1 overflow-hidden">
+          <Sidebar activeTab={activeTab} onSelect={setActiveTab} />
+
+          <main className="flex-1 overflow-y-auto p-6">
+            {activeTab === "home" && (
+              <Home
+                instances={instances}
+                activeInstance={activeInstance}
+                username={
+                  !settings.offlineMode && settings.microsoftSession
+                    ? settings.microsoftSession.username
+                    : !settings.offlineMode && settings.elybySession
+                    ? settings.elybySession.username
+                    : settings.offlineUsername
+                }
+                selectedSkinHash={
+                  !settings.offlineMode && settings.microsoftSession
+                    ? null
+                    : settings.selectedSkinHash
+                }
+                offlineMode={settings.offlineMode}
+                customRamEnabled={settings.customRamEnabled}
+                defaultMinRamMb={settings.defaultMinRamMb}
+                defaultMaxRamMb={settings.defaultMaxRamMb}
+                progress={progress}
+                launchState={launchState}
+                logs={logs}
+                launchError={launchError}
+                onSelectInstance={(id) => void handleSelectInstance(id)}
+                onOpenProfile={() => setProfileOpen(true)}
+                onLaunch={() => void handleLaunch()}
+                onClearLogs={() => setLogs([])}
+                onNavigateInstances={() => setActiveTab("instances")}
+              />
+            )}
+
+            {activeTab === "instances" && (
+              <Instances
+                instances={instances}
+                activeInstanceId={activeInstance?.id ?? null}
+                settings={settings}
+                onRefresh={loadData}
+                onSetActive={(id) => void handleSelectInstance(id)}
+              />
+            )}
+
+            {activeTab === "modrinth" && (
+              <ModrinthPage
+                activeInstance={activeInstance}
+                onModInstalled={() => void loadData()}
+              />
+            )}
+
+            {activeTab === "settings" && (
+              <Settings settings={settings} onSave={handleSaveSettings} />
+            )}
+          </main>
+        </div>
+      </div>
+
+      {profileOpen && (
+        <ProfileModal
+          settings={settings}
+          onSave={handleSaveSettings}
+          onSettingsReplaced={setSettings}
+          onClose={() => setProfileOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;

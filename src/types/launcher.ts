@@ -1,0 +1,166 @@
+export type LoaderType = "vanilla" | "fabric" | "neoforge" | "horizon";
+
+export type NavTab = "home" | "instances" | "modrinth" | "settings";
+
+export interface InstalledMod {
+  projectId: string;
+  versionId: string;
+  title: string;
+  fileName: string;
+  projectType: string;
+  enabled: boolean;
+}
+
+export interface InstanceConfig {
+  id: string;
+  name: string;
+  mcVersion: string;
+  loaderType: LoaderType;
+  loaderVersion: string | null;
+  minRamMb: number;
+  maxRamMb: number;
+  javaPath: string | null;
+  installedMods: InstalledMod[];
+}
+
+export interface ElyBySession {
+  username: string;
+  uuid: string;
+  accessToken: string;
+  clientToken: string;
+}
+
+export interface SkinCatalogItem {
+  uuid: string;
+  name: string;
+  textureHash: string;
+  headUrl: string;
+  bodyUrl: string;
+}
+
+export interface MicrosoftSession {
+  clientId: string;
+  username: string;
+  uuid: string;
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
+}
+
+export interface DeviceCodePrompt {
+  userCode: string;
+  deviceCode: string;
+  verificationUri: string;
+  expiresIn: number;
+  interval: number;
+}
+
+export interface LauncherSettings {
+  offlineMode: boolean;
+  offlineUsername: string;
+  defaultMinRamMb: number;
+  defaultMaxRamMb: number;
+  javaPathOverride: string | null;
+  activeInstanceId: string | null;
+  hideOnLaunch: boolean;
+  customRamEnabled: boolean;
+  offlineSkinsEnabled: boolean;
+  selectedSkinHash: string | null;
+  elybySession: ElyBySession | null;
+  microsoftSession: MicrosoftSession | null;
+  microsoftClientId: string | null;
+}
+
+export interface VersionSummary {
+  id: string;
+  type: string;
+  url: string;
+  time: string;
+  releaseTime: string;
+  sha1: string;
+}
+
+export interface VersionManifest {
+  latest: {
+    release: string;
+    snapshot: string;
+  };
+  versions: VersionSummary[];
+}
+
+export interface FabricLoaderInfo {
+  version: string;
+  stable: boolean;
+}
+
+export interface JavaInstallation {
+  path: string;
+  majorVersion: number;
+  rawVersion: string;
+  managed: boolean;
+}
+
+export interface DownloadProgress {
+  stage: string;
+  currentFile: string;
+  completed: number;
+  total: number;
+}
+
+export interface GameLogEvent {
+  instanceId: string;
+  stream: string;
+  line: string;
+}
+
+export interface GameExitEvent {
+  instanceId: string;
+  code: number | null;
+}
+
+export interface ModrinthSearchHit {
+  project_id: string;
+  project_type: string;
+  slug: string;
+  title: string;
+  description: string;
+  icon_url: string | null;
+  author: string;
+  downloads: number;
+  categories: string[];
+  versions: string[];
+}
+
+export interface ModrinthSearchResponse {
+  hits: ModrinthSearchHit[];
+  offset: number;
+  limit: number;
+  total_hits: number;
+}
+
+export interface ProjectVersion {
+  id: string;
+  project_id: string;
+  name: string;
+  version_number: string;
+  game_versions: string[];
+  loaders: string[];
+}
+
+export interface ConfigCodePayload {
+  v: number;
+  mc: string;
+  loader: {
+    type: LoaderType;
+    version?: string | null;
+  };
+  jvm: {
+    minRamMb: number;
+    maxRamMb: number;
+  };
+  mods: Array<{ p: string; ver: string }>;
+  options?: {
+    fov?: number | null;
+    renderDistance?: number | null;
+  } | null;
+}
