@@ -90,6 +90,7 @@ pub async fn spawn_game_process(
             Err(_) => None,
         };
         let _ = app.emit("game-exit", GameExitEvent { instance_id, code });
+        crate::discord::clear_presence();
         if restore_on_exit {
             crate::show_main_window(&app);
         }

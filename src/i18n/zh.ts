@@ -22,6 +22,11 @@ export const ZH_MESSAGES: Record<string, string> = {
   "home.uploading": "上传中...",
   "home.logUploaded": "日志已上传并复制：",
   "home.open": "打开",
+  "home.quickPlay": "快速加入服务器",
+  "home.addServer": "添加服务器",
+  "home.serverName": "服务器名称",
+  "home.serverAddress": "服务器地址（如 play.hypixel.net）",
+  "home.noServers": "保存服务器 IP，一键直接进入游戏。",
   "instances.title": "实例管理",
   "instances.subtitle": "按版本创建独立配置，管理模组与 CFG1 分享码。",
   "instances.importCfg": "导入 CFG1 代码",
@@ -138,6 +143,9 @@ export const ZH_MESSAGES: Record<string, string> = {
   "settings.hideOnLaunch": "启动 Minecraft 时隐藏到系统托盘",
   "settings.hideOnLaunchDesc":
     "在后台保持运行，并在关闭游戏后自动恢复主窗口。",
+  "settings.discordRpc": "Discord 状态显示 (Rich Presence)",
+  "settings.discordRpcDesc":
+    "在你的 Discord 个人资料上展示当前游玩的 Minecraft 版本、加载器与实例。",
   "settings.auth": "账号认证",
   "settings.offlineMode": "离线模式（本地）",
   "settings.offlineModeDesc": "无需微软账号，自动生成确定性 UUID v3。",

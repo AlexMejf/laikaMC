@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod commands;
 pub mod config_code;
+pub mod discord;
 pub mod error;
 pub mod java;
 pub mod launcher;

@@ -3,17 +3,20 @@ import { Download, Play } from "lucide-react";
 import { ConsolePanel } from "../components/ConsolePanel";
 import { GlassSelect } from "../components/GlassSelect";
 import { ProgressBar } from "../components/ProgressBar";
+import { QuickPlayBar } from "../components/QuickPlayBar";
 import { t } from "../i18n";
 import type {
   DownloadProgress,
   InstanceConfig,
   LauncherLanguage,
+  QuickPlayServer,
 } from "../types/launcher";
 
 interface HomeProps {
   language: LauncherLanguage;
   instances: InstanceConfig[];
   activeInstance: InstanceConfig | null;
+  quickPlayServers: QuickPlayServer[];
   username: string;
   selectedSkinHash: string | null;
   offlineMode: boolean;
@@ -26,7 +29,9 @@ interface HomeProps {
   launchError: string | null;
   onSelectInstance: (id: string) => void;
   onOpenProfile: () => void;
-  onLaunch: () => void;
+  onLaunch: (serverAddress?: string) => void;
+  onAddQuickPlayServer: (name: string, address: string) => void;
+  onRemoveQuickPlayServer: (id: string) => void;
   onClearLogs: () => void;
   onNavigateInstances: () => void;
 }
@@ -35,6 +40,7 @@ export function Home({
   language,
   instances,
   activeInstance,
+  quickPlayServers,
   username,
   selectedSkinHash,
   offlineMode,
@@ -48,6 +54,8 @@ export function Home({
   onSelectInstance,
   onOpenProfile,
   onLaunch,
+  onAddQuickPlayServer,
+  onRemoveQuickPlayServer,
   onClearLogs,
   onNavigateInstances,
 }: HomeProps) {
@@ -130,7 +138,7 @@ export function Home({
         <button
           type="button"
           disabled={launchState !== "idle"}
-          onClick={onLaunch}
+          onClick={() => onLaunch()}
           className="group flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 px-10 py-5 text-lg font-black uppercase tracking-widest text-zinc-950 shadow-2xl shadow-emerald-500/30 transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Play className="h-6 w-6 fill-current transition-transform group-hover:translate-x-0.5" />
@@ -178,6 +186,16 @@ export function Home({
             }))}
           />
         </div>
+      )}
+
+      {hasInstance && activeInstance?.loaderType !== "horizon" && (
+        <QuickPlayBar
+          servers={quickPlayServers}
+          disabled={launchState !== "idle"}
+          onJoinServer={(addr) => onLaunch(addr)}
+          onAddServer={onAddQuickPlayServer}
+          onRemoveServer={onRemoveQuickPlayServer}
+        />
       )}
 
       {consoleReady && logs.length > 0 && (

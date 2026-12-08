@@ -155,8 +155,8 @@ export const tauriApi = {
 
   getSystemMemoryMb: () => invoke<number>("get_system_memory_mb"),
 
-  launchInstance: (instanceId: string) =>
-    invoke<number>("launch_instance", { instanceId }),
+  launchInstance: (instanceId: string, serverAddress: string | null = null) =>
+    invoke<number>("launch_instance", { instanceId, serverAddress }),
 
   searchModrinth: (params: {
     query: string;

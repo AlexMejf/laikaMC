@@ -28,6 +28,7 @@ pub async fn launch_instance(
     app: AppHandle,
     state: State<'_, AppState>,
     instance_id: String,
+    server_address: Option<String>,
 ) -> LaikaResult<u32> {
     let emitter = ProgressEmitter::new(app.clone());
     let settings = state.settings.read().await.clone();
@@ -55,6 +56,14 @@ pub async fn launch_instance(
         .or(settings.java_path_override.as_deref());
 
     if instance.loader_type == LoaderType::Horizon {
+        if settings.discord_rpc_enabled {
+            crate::discord::set_playing_presence(
+                instance.name.clone(),
+                instance.mc_version.clone(),
+                "Horizon".to_string(),
+                None,
+            );
+        }
         return launch_horizon_instance(
             app,
             &state,
@@ -162,6 +171,23 @@ pub async fn launch_instance(
         }
     }
 
+    if let Some(addr) = server_address
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        if is_mc_1_20_or_newer(&instance.mc_version) {
+            extra_game.push("--quickPlayMultiplayer".to_string());
+            extra_game.push(addr.to_string());
+        } else {
+            let (host, port) = split_host_port(addr);
+            extra_game.push("--server".to_string());
+            extra_game.push(host.to_string());
+            extra_game.push("--port".to_string());
+            extra_game.push(port.to_string());
+        }
+    }
+
     if use_elyby {
         let injector_jar = ensure_authlib_injector(&state, Some(&emitter)).await?;
         extra_jvm.push(format!(
@@ -231,7 +257,7 @@ pub async fn launch_instance(
 
     let pid = spawn_game_process(
         app.clone(),
-        instance.id,
+        instance.id.clone(),
         &java_bin,
         &game_dir,
         &args,
@@ -239,9 +265,33 @@ pub async fn launch_instance(
     )
     .await?;
 
+    if settings.discord_rpc_enabled {
+        let loader_str = format!("{:?}", instance.loader_type);
+        crate::discord::set_playing_presence(
+            instance.name,
+            instance.mc_version,
+            loader_str,
+            server_address,
+        );
+    }
+
     if settings.hide_on_launch {
         crate::hide_main_window(&app);
     }
 
     Ok(pid)
+}
+
+fn is_mc_1_20_or_newer(mc_version: &str) -> bool {
+    let mut parts = mc_version.split('.');
+    let major = parts.next().and_then(|s| s.parse::<u32>().ok()).unwrap_or(1);
+    let minor = parts.next().and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
+    major > 1 || (major == 1 && minor >= 20)
+}
+
+fn split_host_port(addr: &str) -> (&str, &str) {
+    match addr.rsplit_once(':') {
+        Some((h, p)) if !h.is_empty() && p.chars().all(|c| c.is_ascii_digit()) => (h, p),
+        _ => (addr, "25565"),
+    }
 }

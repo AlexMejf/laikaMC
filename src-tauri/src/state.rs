@@ -64,6 +64,14 @@ pub struct InstanceConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct QuickPlayServer {
+    pub id: String,
+    pub name: String,
+    pub address: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LauncherSettings {
     pub offline_mode: bool,
     pub offline_username: String,
@@ -89,6 +97,10 @@ pub struct LauncherSettings {
     pub language: String,
     #[serde(default)]
     pub data_dir_override: Option<String>,
+    #[serde(default = "default_true")]
+    pub discord_rpc_enabled: bool,
+    #[serde(default)]
+    pub quick_play_servers: Vec<QuickPlayServer>,
 }
 
 fn default_true() -> bool {
@@ -117,6 +129,8 @@ impl Default for LauncherSettings {
             microsoft_client_id: None,
             language: default_language(),
             data_dir_override: None,
+            discord_rpc_enabled: true,
+            quick_play_servers: Vec::new(),
         }
     }
 }

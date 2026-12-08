@@ -35,6 +35,8 @@ const DEFAULT_SETTINGS: LauncherSettings = {
   microsoftClientId: null,
   language: "en",
   dataDirOverride: null,
+  discordRpcEnabled: true,
+  quickPlayServers: [],
 };
 
 export function App() {
@@ -146,13 +148,20 @@ export function App() {
     await handleSaveSettings({ ...settings, activeInstanceId: id });
   };
 
-  const handleLaunch = async () => {
+  const handleLaunch = async (serverAddress?: string) => {
     if (!activeInstance) return;
     setLaunchError(null);
     setLaunchState("starting");
-    setLogs([`[system] Launching ${activeInstance.name}...`]);
+    setLogs([
+      `[system] Launching ${activeInstance.name}${
+        serverAddress ? ` -> ${serverAddress}` : ""
+      }...`,
+    ]);
     try {
-      const pid = await tauriApi.launchInstance(activeInstance.id);
+      const pid = await tauriApi.launchInstance(
+        activeInstance.id,
+        serverAddress ?? null
+      );
       setLogs((prev) => [...prev, `[system] Minecraft started (PID ${pid})`]);
       setProgress(null);
       setLaunchState("running");
@@ -161,6 +170,19 @@ export function App() {
       setLaunchState("idle");
       setProgress(null);
     }
+  };
+
+  const handleAddQuickPlayServer = async (name: string, address: string) => {
+    const next = [
+      ...(settings.quickPlayServers ?? []),
+      { id: `srv-${Date.now()}`, name, address },
+    ];
+    await handleSaveSettings({ ...settings, quickPlayServers: next });
+  };
+
+  const handleRemoveQuickPlayServer = async (id: string) => {
+    const next = (settings.quickPlayServers ?? []).filter((s) => s.id !== id);
+    await handleSaveSettings({ ...settings, quickPlayServers: next });
   };
 
   return (
@@ -214,6 +236,7 @@ export function App() {
                 language={language}
                 instances={instances}
                 activeInstance={activeInstance}
+                quickPlayServers={settings.quickPlayServers ?? []}
                 username={
                   !settings.offlineMode && settings.microsoftSession
                     ? settings.microsoftSession.username
@@ -236,7 +259,13 @@ export function App() {
                 launchError={launchError}
                 onSelectInstance={(id) => void handleSelectInstance(id)}
                 onOpenProfile={() => setProfileOpen(true)}
-                onLaunch={() => void handleLaunch()}
+                onLaunch={(addr) => void handleLaunch(addr)}
+                onAddQuickPlayServer={(name, addr) =>
+                  void handleAddQuickPlayServer(name, addr)
+                }
+                onRemoveQuickPlayServer={(id) =>
+                  void handleRemoveQuickPlayServer(id)
+                }
                 onClearLogs={() => setLogs([])}
                 onNavigateInstances={() => setActiveTab("instances")}
               />

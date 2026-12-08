@@ -22,6 +22,11 @@ export const EN_MESSAGES: Record<string, string> = {
   "home.uploading": "Uploading...",
   "home.logUploaded": "Log uploaded & copied:",
   "home.open": "Open",
+  "home.quickPlay": "Quick Play Servers",
+  "home.addServer": "Add Server",
+  "home.serverName": "Server name",
+  "home.serverAddress": "Address (e.g. play.hypixel.net)",
+  "home.noServers": "Save a server IP to join in 1 click.",
   "instances.title": "Instances",
   "instances.subtitle": "Create isolated profiles per version and manage mods or CFG1 codes.",
   "instances.importCfg": "Import CFG1 Code",
@@ -142,6 +147,9 @@ export const EN_MESSAGES: Record<string, string> = {
   "settings.hideOnLaunch": "Hide to system tray when launching Minecraft",
   "settings.hideOnLaunchDesc":
     "Keeps LaikaMC running in the background and automatically restores the window when the game closes.",
+  "settings.discordRpc": "Discord Rich Presence",
+  "settings.discordRpcDesc":
+    "Shows the Minecraft version, loader, and instance you are playing on your Discord profile.",
   "settings.auth": "Authentication",
   "settings.offlineMode": "Offline Mode (Local)",
   "settings.offlineModeDesc":

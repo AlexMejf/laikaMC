@@ -98,6 +98,12 @@ export interface DeviceCodePrompt {
   interval: number;
 }
 
+export interface QuickPlayServer {
+  id: string;
+  name: string;
+  address: string;
+}
+
 export interface LauncherSettings {
   offlineMode: boolean;
   offlineUsername: string;
@@ -114,6 +120,8 @@ export interface LauncherSettings {
   microsoftClientId: string | null;
   language: LauncherLanguage;
   dataDirOverride: string | null;
+  discordRpcEnabled: boolean;
+  quickPlayServers: QuickPlayServer[];
 }
 
 export interface VersionSummary {

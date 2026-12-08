@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Check, Globe, RefreshCw, Save } from "lucide-react";
-import { LanguageFlagIcon } from "../components/LanguageFlagIcon";
+import { RefreshCw, Save } from "lucide-react";
+import { LanguageSettingsCard } from "../components/LanguageSettingsCard";
 import { StorageSettingsCard } from "../components/StorageSettingsCard";
 import { UpdatesCard } from "../components/UpdatesCard";
-import { LANGUAGE_META, normalizeLanguage, t } from "../i18n";
+import { normalizeLanguage, t } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type {
   JavaInstallation,
@@ -92,49 +92,10 @@ export function Settings({ settings, onSave }: SettingsProps) {
       </header>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <section className="glass-panel space-y-3 rounded-2xl p-5">
-          <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-emerald-400" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              {t(language, "settings.language")}
-            </h3>
-          </div>
-          <p className="text-xs text-zinc-400">
-            {t(language, "settings.languageDesc")}
-          </p>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            {LANGUAGE_META.map((opt) => {
-              const active = language === opt.code;
-              return (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => void handleLanguageChange(opt.code)}
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
-                    active
-                      ? "border-emerald-400/70 bg-emerald-500/15 text-white shadow-md shadow-emerald-500/10"
-                      : "border-white/10 bg-zinc-950/50 text-zinc-300 hover:border-white/25 hover:bg-white/5"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <LanguageFlagIcon language={opt.code} />
-                    <div>
-                      <span className="block text-sm font-semibold leading-tight">
-                        {opt.nativeName}
-                      </span>
-                      <span className="text-[11px] text-zinc-400">
-                        {opt.label}
-                      </span>
-                    </div>
-                  </div>
-                  {active && (
-                    <Check className="h-4 w-4 shrink-0 text-emerald-400" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <LanguageSettingsCard
+          language={language}
+          onSelect={(code) => void handleLanguageChange(code)}
+        />
 
         <StorageSettingsCard
           language={language}
@@ -166,6 +127,25 @@ export function Settings({ settings, onSave }: SettingsProps) {
               checked={draft.hideOnLaunch}
               onChange={(e) =>
                 setDraft({ ...draft, hideOnLaunch: e.target.checked })
+              }
+              className="h-5 w-5 accent-emerald-500"
+            />
+          </label>
+
+          <label className="flex items-center justify-between gap-4 border-t border-white/10 pt-4">
+            <div>
+              <span className="block text-sm font-semibold text-white">
+                {t(language, "settings.discordRpc")}
+              </span>
+              <span className="text-xs text-zinc-400">
+                {t(language, "settings.discordRpcDesc")}
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={draft.discordRpcEnabled}
+              onChange={(e) =>
+                setDraft({ ...draft, discordRpcEnabled: e.target.checked })
               }
               className="h-5 w-5 accent-emerald-500"
             />
