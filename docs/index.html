@@ -32,12 +32,17 @@
           <span class="studio-tag">AexStudio</span>
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
-          <a href="#interface" class="nav-link" data-section="interface">Interface</a>
-          <a href="#engines" class="nav-link" data-section="engines">Engines</a>
-          <a href="#explore" class="nav-link" data-section="explore">Explore</a>
-          <a href="#cfg1" class="nav-link" data-section="cfg1">CFG1</a>
+          <a href="#interface" class="nav-link" data-section="interface" data-i18n="nav.interface">Interface</a>
+          <a href="#engines" class="nav-link" data-section="engines" data-i18n="nav.engines">Engines</a>
+          <a href="#explore" class="nav-link" data-section="explore" data-i18n="nav.explore">Explore</a>
+          <a href="#cfg1" class="nav-link" data-section="cfg1" data-i18n="nav.cfg1">CFG1</a>
         </nav>
         <div class="nav-actions">
+          <div class="lang-switcher" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+            <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+          </div>
           <a
             class="nav-github"
             href="https://github.com/AlexMejf/laikaMC"
@@ -55,6 +60,7 @@
             href="https://github.com/AlexMejf/laikaMC/releases"
             target="_blank"
             rel="noreferrer"
+            data-i18n="nav.download"
           >
             Download
           </a>
@@ -64,11 +70,11 @@
     </header>
 
     <aside class="section-rail" aria-label="Sections">
-      <a href="#hero" class="rail-dot active" title="Home"></a>
-      <a href="#interface" class="rail-dot" title="Interface"></a>
-      <a href="#engines" class="rail-dot" title="Engines"></a>
-      <a href="#explore" class="rail-dot" title="Explore &amp; Skins"></a>
-      <a href="#cfg1" class="rail-dot" title="CFG1 &amp; Download"></a>
+      <a href="#hero" class="rail-dot active" title="Home" data-i18n-title="rail.home"></a>
+      <a href="#interface" class="rail-dot" title="Interface" data-i18n-title="rail.interface"></a>
+      <a href="#engines" class="rail-dot" title="Engines" data-i18n-title="rail.engines"></a>
+      <a href="#explore" class="rail-dot" title="Explore &amp; Skins" data-i18n-title="rail.explore"></a>
+      <a href="#cfg1" class="rail-dot" title="CFG1 &amp; Download" data-i18n-title="rail.cfg1"></a>
     </aside>
 
     <main>
@@ -78,11 +84,11 @@
           <div class="hero-logo">
             <img src="./laikaLogo.svg" alt="LaikaMC Logo" />
           </div>
-          <h1 class="hero-title">
+          <h1 class="hero-title" data-i18n-html="hero.title">
             Playing Minecraft has never been easier.<br />
             <span>Native, fast, and modular.</span>
           </h1>
-          <p class="hero-desc">
+          <p class="hero-desc" data-i18n-html="hero.desc">
             <strong>LaikaMC</strong> unifies <strong>Vanilla, Fabric, NeoForge</strong>, and
             <strong>Rust Edition (Horizon)</strong> into a single ~14 MB executable with verified
             direct downloads from official servers.
@@ -94,6 +100,7 @@
               href="https://github.com/AlexMejf/laikaMC/releases"
               target="_blank"
               rel="noreferrer"
+              data-i18n="hero.cta.download"
             >
               Download for Windows
             </a>
@@ -102,6 +109,7 @@
               href="https://github.com/AlexMejf/laikaMC"
               target="_blank"
               rel="noreferrer"
+              data-i18n="hero.cta.github"
             >
               Explore on GitHub
             </a>
@@ -110,15 +118,15 @@
           <div class="hero-metrics">
             <div class="glass hero-metric">
               <strong data-count="14" data-prefix="~" data-suffix=" MB">~14 MB</strong>
-              <span>Standalone release binary</span>
+              <span data-i18n="metric.size">Standalone release binary</span>
             </div>
             <div class="glass hero-metric">
-              <strong data-count="4" data-suffix=" Engines">4 Engines</strong>
-              <span>Java &amp; Rust Edition</span>
+              <strong data-count="4" data-suffix=" Engines" data-i18n-suffix="metric.engines.suffix">4 Engines</strong>
+              <span data-i18n="metric.engines.label">Java &amp; Rust Edition</span>
             </div>
             <div class="glass hero-metric">
               <strong data-count="16" data-suffix="x">16x</strong>
-              <span>Concurrent downloads</span>
+              <span data-i18n="metric.downloads">Concurrent downloads</span>
             </div>
           </div>
         </div>
@@ -128,33 +136,33 @@
       <section id="interface" class="showcase-section">
         <div class="container split">
           <div>
-            <span class="eyebrow reveal-copy">01 / Design &amp; Experience</span>
-            <h2 class="reveal-copy">Clean, fast, and out of your way.</h2>
-            <p class="lead reveal-copy">
+            <span class="eyebrow reveal-copy" data-i18n="s1.eyebrow">01 / Design &amp; Experience</span>
+            <h2 class="reveal-copy" data-i18n="s1.title">Clean, fast, and out of your way.</h2>
+            <p class="lead reveal-copy" data-i18n="s1.lead">
               Open, click play, and jump straight into your world. No clutter, no manual setup,
               and nothing slowing down your PC.
             </p>
             <ul class="feature-list reveal-copy">
               <li>
-                <span>
+                <span data-i18n-html="s1.f1">
                   <strong>Distraction-free design:</strong> A sleek, borderless window that keeps
                   your profile and worlds front and center.
                 </span>
               </li>
               <li>
-                <span>
+                <span data-i18n-html="s1.f2">
                   <strong>Stays out of your way:</strong> Automatically tucks itself away while you
                   play and pops right back up when you close the game.
                 </span>
               </li>
               <li>
-                <span>
+                <span data-i18n-html="s1.f3">
                   <strong>Zero Java headaches:</strong> Automatically detects your PC's memory and
                   safely installs the exact Java version you need.
                 </span>
               </li>
               <li>
-                <span>
+                <span data-i18n-html="s1.f4">
                   <strong>Safe &amp; easy login:</strong> Sign in with your official Microsoft
                   account in seconds and jump right back into the launcher.
                 </span>
@@ -171,9 +179,9 @@
       <section id="engines" class="showcase-section">
         <div class="container split reverse">
           <div>
-            <span class="eyebrow reveal-copy">02 / Multi-Engine Freedom</span>
-            <h2 class="reveal-copy">Play Java Edition and Horizon from one place.</h2>
-            <p class="lead reveal-copy">
+            <span class="eyebrow reveal-copy" data-i18n="s2.eyebrow">02 / Multi-Engine Freedom</span>
+            <h2 class="reveal-copy" data-i18n="s2.title">Play Java Edition and Horizon from one place.</h2>
+            <p class="lead reveal-copy" data-i18n="s2.lead">
               Keep your modded worlds, vanilla setups, and Horizon profiles neatly separated—switching
               takes a single click.
             </p>
@@ -185,19 +193,19 @@
             </div>
             <ul class="feature-list reveal-copy">
               <li>
-                <span>
+                <span data-i18n-html="s2.f1">
                   <strong>No messy installers:</strong> Pick your Minecraft version and loader—LaikaMC
                   sets everything up automatically in the background.
                 </span>
               </li>
               <li>
-                <span>
+                <span data-i18n-html="s2.f2">
                   <strong>Ready for Horizon:</strong> Jump into the Rust Edition with zero manual
                   setup; LaikaMC prepares your files and launches right in.
                 </span>
               </li>
               <li>
-                <span>
+                <span data-i18n-html="s2.f3">
                   <strong>100% official &amp; verified:</strong> Every file downloads straight from
                   official servers and is checked automatically so your game stays safe.
                 </span>
@@ -214,27 +222,27 @@
       <section id="explore" class="showcase-section">
         <div class="container split">
           <div>
-            <span class="eyebrow reveal-copy">03 / Mods, Shaders &amp; Skins</span>
-            <h2 class="reveal-copy">Customize your game in one click.</h2>
-            <p class="lead reveal-copy">
+            <span class="eyebrow reveal-copy" data-i18n="s3.eyebrow">03 / Mods, Shaders &amp; Skins</span>
+            <h2 class="reveal-copy" data-i18n="s3.title">Customize your game in one click.</h2>
+            <p class="lead reveal-copy" data-i18n="s3.lead">
               Search and install mods, shaders, resource packs, and skins right inside the
               launcher—no browser tabs or dragging files into folders.
             </p>
             <ul class="feature-list reveal-copy">
               <li>
-                <span>
+                <span data-i18n-html="s3.f1">
                   <strong>Shaders that just work:</strong> Pick any shader on Fabric or NeoForge
                   and LaikaMC automatically sets up Iris and Sodium for you.
                 </span>
               </li>
               <li>
-                <span>
+                <span data-i18n-html="s3.f2">
                   <strong>No missing dependencies:</strong> Required libraries install alongside
                   your mods, with an easy version picker whenever you want full control.
                 </span>
               </li>
               <li>
-                <span>
+                <span data-i18n-html="s3.f3">
                   <strong>Instant skin catalog:</strong> Browse and apply new skins across all
                   your worlds in seconds—no extra setup needed.
                 </span>
@@ -252,11 +260,11 @@
         <div class="landscape-bg" aria-hidden="true"></div>
         <div class="container finale-wrap">
           <div class="glass cfg-card reveal-copy">
-            <span class="pill">04 / Share Your Setup</span>
-            <h2 style="margin-top: 14px; font-size: clamp(1.9rem, 3.5vw, 2.8rem)">
+            <span class="pill" data-i18n="s4.pill">04 / Share Your Setup</span>
+            <h2 style="margin-top: 14px; font-size: clamp(1.9rem, 3.5vw, 2.8rem)" data-i18n="s4.title">
               Share your exact modpack with a single code.
             </h2>
-            <p class="lead" style="max-width: 580px; margin: 12px auto 0">
+            <p class="lead" style="max-width: 580px; margin: 12px auto 0" data-i18n="s4.lead">
               Turn your version, loader, and mod list into a short CFG1 code. Send it to
               friends—they paste it, click import, and play with the exact same setup without
               touching their worlds.
@@ -265,7 +273,7 @@
               <code id="cfg-sample" class="cfg-code">
                 CFG1_eJyrVkrLz1eyUkpKLFKqVkpU0lFQSsssSi2KLy5JLSrOz01V0lEqLU4tK...
               </code>
-              <button id="copy-cfg-btn" type="button" class="btn-secondary">
+              <button id="copy-cfg-btn" type="button" class="btn-secondary" data-i18n="s4.copy">
                 Copy sample
               </button>
             </div>
@@ -275,6 +283,7 @@
                 href="https://github.com/AlexMejf/laikaMC/releases"
                 target="_blank"
                 rel="noreferrer"
+                data-i18n="s4.download"
               >
                 Download LaikaMC
               </a>
@@ -283,6 +292,7 @@
                 href="https://github.com/AlexMejf/laikaMC"
                 target="_blank"
                 rel="noreferrer"
+                data-i18n="s4.source"
               >
                 Source Code on GitHub
               </a>
@@ -295,10 +305,10 @@
           <div class="mc-grass-edge" aria-hidden="true"></div>
           <div class="mc-footer-inner">
             <p>
-              Crafted by <strong>AexStudio</strong> ·
+              <span data-i18n="footer.crafted">Crafted by</span> <strong>AexStudio</strong> ·
               <a href="https://github.com/AlexMejf/laikaMC" target="_blank" rel="noreferrer">github.com/AlexMejf/laikaMC</a>
             </p>
-            <p class="mc-footer-disclaimer">
+            <p class="mc-footer-disclaimer" data-i18n="footer.disclaimer">
               LaikaMC is an unofficial community launcher and is not affiliated with, endorsed by,
               or associated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB.
             </p>
@@ -309,6 +319,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+    <script src="./i18n.js"></script>
     <script src="./webgl.js"></script>
     <script src="./animations.js"></script>
   </body>

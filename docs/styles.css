@@ -41,7 +41,7 @@ html {
 }
 
 body {
-  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  font-family: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   background: transparent;
   color: var(--text);
   overflow-x: hidden;

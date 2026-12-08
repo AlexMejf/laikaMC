@@ -48,8 +48,6 @@
   // Animated counters for hero metrics
   document.querySelectorAll(".hero-metric strong[data-count]").forEach((el) => {
     const target = Number(el.getAttribute("data-count") || "0");
-    const prefix = el.getAttribute("data-prefix") || "";
-    const suffix = el.getAttribute("data-suffix") || "";
     const counter = { val: 0 };
     gsap.to(counter, {
       val: target,
@@ -57,6 +55,8 @@
       delay: 0.45,
       ease: "power2.out",
       onUpdate: () => {
+        const prefix = el.getAttribute("data-prefix") || "";
+        const suffix = el.getAttribute("data-suffix") || "";
         el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
       },
     });
@@ -193,10 +193,9 @@
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(cfgSample.textContent.trim());
-        const prev = copyBtn.textContent;
-        copyBtn.textContent = "Copied ✓";
+        copyBtn.textContent = window.laikaI18n ? window.laikaI18n.t("s4.copied") : "Copied ✓";
         setTimeout(() => {
-          copyBtn.textContent = prev;
+          copyBtn.textContent = window.laikaI18n ? window.laikaI18n.t("s4.copy") : "Copy sample";
         }, 1800);
       } catch {
         // ignore clipboard permission errors
