@@ -59,7 +59,6 @@ body {
   border-radius: 22px;
 }
 
-/* Header */
 .topbar {
   position: fixed;
   top: 0;
@@ -126,7 +125,6 @@ body {
   color: #fff;
 }
 
-/* Right section indicator rail */
 .section-rail {
   position: fixed;
   right: 22px;
@@ -143,7 +141,6 @@ body {
   height: 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.24);
-  border: 1px solid transparent;
   transition: all 0.25s ease;
 }
 
@@ -157,7 +154,6 @@ body {
   box-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
 }
 
-/* Full-viewport 100dvh Sections */
 main > section {
   min-height: 100dvh;
   display: flex;
@@ -166,7 +162,6 @@ main > section {
   padding: 88px 0 56px;
 }
 
-/* Hero */
 .hero-wrap {
   text-align: center;
   display: flex;
@@ -264,187 +259,4 @@ main > section {
 .btn-secondary:hover {
   border-color: rgba(52, 211, 153, 0.55);
   transform: translateY(-2px);
-}
-
-.hero-metrics {
-  margin-top: 42px;
-  width: 100%;
-  max-width: 820px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.hero-metric {
-  padding: 16px 12px;
-}
-
-.hero-metric strong {
-  display: block;
-  font-size: 20px;
-  color: var(--accent-light);
-}
-
-.hero-metric span {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-/* 2-column 100dvh Feature Showcase */
-.split {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 44px;
-  align-items: center;
-}
-
-.split.reverse .showcase-media {
-  order: -1;
-}
-
-.eyebrow {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-light);
-}
-
-.split h2 {
-  margin-top: 12px;
-  font-size: clamp(2rem, 3.6vw, 3rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
-.split .lead {
-  margin-top: 16px;
-  color: #d4d4d8;
-  font-size: 16px;
-}
-
-.feature-list {
-  margin-top: 24px;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.feature-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 14px;
-  color: #e4e4e7;
-}
-
-.feature-list li::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--accent-light);
-  margin-top: 8px;
-  flex-shrink: 0;
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
-}
-
-.showcase-media {
-  position: relative;
-  border-radius: 24px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(10, 12, 18, 0.75);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), 0 0 40px rgba(16, 185, 129, 0.12);
-}
-
-.showcase-media img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transform: scale(1.06);
-}
-
-.chip-row {
-  margin-top: 22px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chip {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
-  color: #e4e4e7;
-}
-
-/* Finale 100dvh */
-.finale-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 24px;
-}
-
-.cfg-card {
-  width: 100%;
-  max-width: 780px;
-  padding: 36px;
-}
-
-.cfg-code-row {
-  margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.cfg-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  color: var(--accent-light);
-  background: rgba(6, 7, 10, 0.85);
-  border: 1px solid rgba(52, 211, 153, 0.3);
-  border-radius: 12px;
-  padding: 12px 16px;
-  word-break: break-all;
-}
-
-.footer-note {
-  margin-top: 20px;
-  max-width: 680px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.footer-note a {
-  color: var(--accent-light);
-  text-decoration: none;
-}
-
-@media (max-width: 900px) {
-  .split {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .split.reverse .showcase-media {
-    order: 0;
-  }
-  .hero-metrics {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .section-rail,
-  .nav-links {
-    display: none;
-  }
 }
