@@ -85,17 +85,20 @@ header {
   font-size: 18px;
 }
 
-.brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, var(--accent), var(--teal));
-  color: #09090b;
-  display: grid;
-  place-items: center;
-  font-weight: 900;
-  font-size: 15px;
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: invert(1);
+}
+
+.hero-logo {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 14px;
+  filter: invert(1) drop-shadow(0 0 24px rgba(52, 211, 153, 0.35));
 }
 
 .nav-links {

@@ -1,5 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Minus, X } from "lucide-react";
+import laikaLogo from "../assets/laikaLogo.svg";
 
 export function TitleBar() {
   const handleMinimize = () => {
@@ -17,11 +18,14 @@ export function TitleBar() {
     >
       <div
         data-tauri-drag-region
-        className="flex items-center gap-2.5 text-xs font-semibold tracking-wide text-zinc-300"
+        className="flex items-center gap-2 text-xs font-semibold tracking-wide text-zinc-300"
       >
-        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-emerald-500 text-[11px] font-black text-zinc-950 shadow-sm shadow-emerald-500/40">
-          L
-        </span>
+        <img
+          src={laikaLogo}
+          alt="LaikaMC"
+          data-tauri-drag-region
+          className="h-7 w-7 shrink-0 object-contain invert"
+        />
         <span data-tauri-drag-region className="text-zinc-100">
           LaikaMC
         </span>
