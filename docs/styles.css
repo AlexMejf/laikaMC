@@ -307,9 +307,9 @@ main > section {
 
 .hero-title {
   margin-top: 20px;
-  font-size: clamp(2.6rem, 6vw, 4.7rem);
+  font-size: clamp(2.2rem, 4.8vw, 3.9rem);
   font-weight: 700;
-  line-height: 1.03;
+  line-height: 1.06;
   letter-spacing: -0.04em;
 }
 
