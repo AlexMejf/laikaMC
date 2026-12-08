@@ -56,6 +56,8 @@ export interface LauncherUpdateInfo {
   hasUpdate: boolean;
   releaseUrl: string;
   notes: string;
+  assetUrl: string | null;
+  assetName: string | null;
 }
 
 export interface HorizonUpdateInfo {

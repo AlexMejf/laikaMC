@@ -5,6 +5,7 @@ import type { HorizonUpdateInfo, LauncherUpdateInfo } from "../types/launcher";
 
 export function UpdatesCard() {
   const [checkingLauncher, setCheckingLauncher] = useState(false);
+  const [installingLauncher, setInstallingLauncher] = useState(false);
   const [checkingHorizon, setCheckingHorizon] = useState(false);
   const [resettingHorizon, setResettingHorizon] = useState(false);
   const [launcherInfo, setLauncherInfo] = useState<LauncherUpdateInfo | null>(
@@ -108,15 +109,40 @@ export function UpdatesCard() {
             )}
           </div>
           {launcherInfo.hasUpdate && (
-            <a
-              href={launcherInfo.releaseUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-zinc-950 hover:bg-emerald-400"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Download
-            </a>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {launcherInfo.assetUrl && (
+                <button
+                  type="button"
+                  disabled={installingLauncher}
+                  onClick={async () => {
+                    if (!launcherInfo.assetUrl) return;
+                    setInstallingLauncher(true);
+                    setError(null);
+                    try {
+                      await tauriApi.installLauncherUpdate(
+                        launcherInfo.assetUrl
+                      );
+                    } catch (err) {
+                      setError(String(err));
+                      setInstallingLauncher(false);
+                    }
+                  }}
+                  className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {installingLauncher ? "Updating..." : "Install & Restart"}
+                </button>
+              )}
+              <a
+                href={launcherInfo.releaseUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-zinc-200 hover:text-white"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Release
+              </a>
+            </div>
           )}
         </div>
       )}

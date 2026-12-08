@@ -120,6 +120,9 @@ export const tauriApi = {
   checkLauncherUpdate: () =>
     invoke<LauncherUpdateInfo>("check_launcher_update"),
 
+  installLauncherUpdate: (assetUrl: string) =>
+    invoke<void>("install_launcher_update", { assetUrl }),
+
   checkHorizonUpdate: () => invoke<HorizonUpdateInfo>("check_horizon_update"),
 
   resetHorizonRuntime: () => invoke<void>("reset_horizon_runtime"),

@@ -4,6 +4,7 @@ import { ProfileModal } from "./components/ProfileModal";
 import { Sidebar } from "./components/Sidebar";
 import { SplashScreen } from "./components/SplashScreen";
 import { TitleBar } from "./components/TitleBar";
+import { UpdateBanner } from "./components/UpdateBanner";
 import { normalizeLanguage } from "./i18n";
 import { Home } from "./pages/Home";
 import { Instances } from "./pages/Instances";
@@ -14,6 +15,7 @@ import type {
   DownloadProgress,
   InstanceConfig,
   LauncherSettings,
+  LauncherUpdateInfo,
   NavTab,
 } from "./types/launcher";
 
@@ -51,6 +53,9 @@ export function App() {
   const [splashStage, setSplashStage] = useState<"visible" | "exiting" | "hidden">(
     "visible"
   );
+  const [updateInfo, setUpdateInfo] = useState<LauncherUpdateInfo | null>(null);
+  const [updatingApp, setUpdatingApp] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
@@ -79,6 +84,25 @@ export function App() {
 
   useEffect(() => {
     void loadData();
+
+    void tauriApi
+      .checkLauncherUpdate()
+      .then(async (info) => {
+        if (!info.hasUpdate) return;
+        setUpdateInfo(info);
+        if (info.assetUrl && !import.meta.env.DEV) {
+          setUpdatingApp(true);
+          try {
+            await tauriApi.installLauncherUpdate(info.assetUrl);
+          } catch (err) {
+            setUpdateError(String(err));
+            setUpdatingApp(false);
+          }
+        }
+      })
+      .catch(() => {
+        // ignore offline startup update check errors
+      });
 
     const unlistenPromises = [
       tauriApi.onDownloadProgress((p) => setProgress(p)),
@@ -149,6 +173,26 @@ export function App() {
 
       <div className="relative z-10 flex h-full w-full flex-col overflow-hidden">
         <TitleBar />
+        {updateInfo && (
+          <UpdateBanner
+            updateInfo={updateInfo}
+            installing={updatingApp}
+            progress={progress}
+            error={updateError}
+            onInstallNow={() => {
+              if (!updateInfo.assetUrl) return;
+              setUpdatingApp(true);
+              setUpdateError(null);
+              void tauriApi
+                .installLauncherUpdate(updateInfo.assetUrl)
+                .catch((err) => {
+                  setUpdateError(String(err));
+                  setUpdatingApp(false);
+                });
+            }}
+            onDismiss={() => setUpdateInfo(null)}
+          />
+        )}
 
         <div className="flex flex-1 overflow-hidden">
           <Sidebar

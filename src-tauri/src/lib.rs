@@ -99,6 +99,7 @@ pub fn run() {
             commands::mod_updates::import_mrpack_file,
             commands::mod_updates::install_modpack_project,
             commands::updater::check_launcher_update,
+            commands::updater::install_launcher_update,
             commands::updater::check_horizon_update,
             commands::updater::reset_horizon_runtime,
             commands::updater::upload_crash_log,

@@ -1,7 +1,10 @@
 use crate::error::{LaikaError, LaikaResult};
+use crate::mojang::downloader::ProgressEmitter;
 use crate::state::AppState;
+use futures::StreamExt;
 use serde::{Deserialize, Serialize};
-use tauri::State;
+use tauri::{AppHandle, State};
+use tokio::io::AsyncWriteExt;
 
 const GITHUB_LATEST_RELEASE_URL: &str =
     "https://api.github.com/repos/AlexMejf/laikaMC/releases/latest";
@@ -16,6 +19,8 @@ pub struct LauncherUpdateInfo {
     pub has_update: bool,
     pub release_url: String,
     pub notes: String,
+    pub asset_url: Option<String>,
+    pub asset_name: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -27,11 +32,19 @@ pub struct HorizonUpdateInfo {
 }
 
 #[derive(Debug, Deserialize)]
+struct GithubAsset {
+    name: String,
+    browser_download_url: String,
+}
+
+#[derive(Debug, Deserialize)]
 struct GithubRelease {
     tag_name: String,
     html_url: String,
     #[serde(default)]
     body: Option<String>,
+    #[serde(default)]
+    assets: Vec<GithubAsset>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -60,6 +73,8 @@ pub async fn check_launcher_update(
             has_update: false,
             release_url: "https://github.com/AlexMejf/laikaMC/releases".to_string(),
             notes: "No published GitHub releases yet.".to_string(),
+            asset_url: None,
+            asset_name: None,
         });
     }
 
@@ -71,13 +86,124 @@ pub async fn check_launcher_update(
         .to_string();
     let has_update = is_newer_version(&current, &latest);
 
+    let chosen_asset = release
+        .assets
+        .iter()
+        .find(|a| a.name.eq_ignore_ascii_case("laikamc.exe"))
+        .or_else(|| {
+            release
+                .assets
+                .iter()
+                .find(|a| a.name.to_ascii_lowercase().ends_with(".exe"))
+        });
+
     Ok(LauncherUpdateInfo {
         current_version: current,
         latest_version: latest,
         has_update,
         release_url: release.html_url,
         notes: release.body.unwrap_or_default(),
+        asset_url: chosen_asset.map(|a| a.browser_download_url.clone()),
+        asset_name: chosen_asset.map(|a| a.name.clone()),
     })
+}
+
+#[tauri::command]
+pub async fn install_launcher_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    asset_url: String,
+) -> LaikaResult<()> {
+    let clean_url = asset_url.trim();
+    if !clean_url.starts_with("https://github.com/")
+        && !clean_url.starts_with("https://objects.githubusercontent.com/")
+        && !clean_url.starts_with("https://release-assets.githubusercontent.com/")
+    {
+        return Err(LaikaError::Validation(
+            "Update URL must be an official GitHub release asset".to_string(),
+        ));
+    }
+
+    let current_exe = std::env::current_exe()
+        .map_err(|e| LaikaError::Other(format!("Could not locate current executable: {e}")))?;
+    let parent_dir = current_exe
+        .parent()
+        .ok_or_else(|| LaikaError::Other("Invalid executable directory".to_string()))?;
+    let staging_path = parent_dir.join("laikamc.exe.new");
+
+    let emitter = ProgressEmitter::new(app.clone());
+    emitter.emit("Updating LaikaMC", "Downloading latest release...", 0, 100);
+
+    let resp = state
+        .http
+        .get(clean_url)
+        .send()
+        .await?
+        .error_for_status()?;
+    let total = resp.content_length().unwrap_or(0);
+    let mut stream = resp.bytes_stream();
+    let mut file = tokio::fs::File::create(&staging_path).await?;
+    let mut downloaded: u64 = 0;
+    let mut header = [0u8; 2];
+    let mut header_filled = 0usize;
+
+    while let Some(chunk_res) = stream.next().await {
+        let chunk = chunk_res?;
+        if header_filled < 2 {
+            let take = (2 - header_filled).min(chunk.len());
+            header[header_filled..header_filled + take].copy_from_slice(&chunk[..take]);
+            header_filled += take;
+        }
+        file.write_all(&chunk).await?;
+        downloaded = downloaded.saturating_add(chunk.len() as u64);
+        if total > 0 {
+            let pct = ((downloaded * 100) / total).min(100) as usize;
+            emitter.emit("Updating LaikaMC", "Downloading latest release...", pct, 100);
+        }
+    }
+    file.flush().await?;
+    drop(file);
+
+    if downloaded < 1_000_000 || &header != b"MZ" {
+        let _ = tokio::fs::remove_file(&staging_path).await;
+        return Err(LaikaError::Validation(
+            "Downloaded update file is not a valid Windows executable".to_string(),
+        ));
+    }
+
+    emitter.emit("Updating LaikaMC", "Applying update & restarting...", 100, 100);
+    spawn_self_replace(&current_exe, &staging_path)?;
+    app.exit(0);
+    Ok(())
+}
+
+#[cfg(target_os = "windows")]
+fn spawn_self_replace(current_exe: &std::path::Path, staging_exe: &std::path::Path) -> LaikaResult<()> {
+    use std::os::windows::process::CommandExt;
+    use std::process::Command;
+
+    let pid = std::process::id();
+    let cur = current_exe.to_string_lossy().replace('\'', "''");
+    let stg = staging_exe.to_string_lossy().replace('\'', "''");
+
+    let script = format!(
+        "for ($i=0; $i -lt 60; $i++) {{ if (-not (Get-Process -Id {pid} -ErrorAction SilentlyContinue)) {{ break }}; Start-Sleep -Milliseconds 250 }}; \
+         for ($j=0; $j -lt 20; $j++) {{ try {{ Move-Item -LiteralPath '{stg}' -Destination '{cur}' -Force; break }} catch {{ Start-Sleep -Milliseconds 300 }} }}; \
+         Start-Process -FilePath '{cur}'"
+    );
+
+    Command::new("powershell")
+        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script])
+        .creation_flags(0x08000000)
+        .spawn()
+        .map_err(|e| LaikaError::Other(format!("Could not launch updater helper: {e}")))?;
+
+    Ok(())
+}
+
+#[cfg(not(target_os = "windows"))]
+fn spawn_self_replace(_current_exe: &std::path::Path, _staging_exe: &std::path::Path) -> LaikaResult<()> {
+    Err(LaikaError::Other("Auto-replace is only supported on Windows".to_string()))
 }
 
 #[tauri::command]
