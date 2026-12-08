@@ -54,6 +54,11 @@ export const tauriApi = {
     dataBase64: string;
   }) => invoke<InstanceConfig>("import_local_mod", params),
 
+  getDefaultDataDir: () => invoke<string>("get_default_data_dir"),
+
+  pickDataDirectory: (initialDir: string | null = null) =>
+    invoke<string | null>("pick_data_directory", { initialDir }),
+
   getSettings: () => invoke<LauncherSettings>("get_settings"),
 
   saveSettings: (settings: LauncherSettings) =>

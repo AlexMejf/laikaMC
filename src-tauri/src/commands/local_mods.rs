@@ -169,6 +169,57 @@ pub fn detect_local_content_type(ext: &str, bytes: &[u8]) -> String {
     }
 }
 
+#[tauri::command]
+pub fn get_default_data_dir(state: State<'_, AppState>) -> String {
+    state.base_dir.to_string_lossy().to_string()
+}
+
+#[tauri::command]
+pub async fn pick_data_directory(initial_dir: Option<String>) -> LaikaResult<Option<String>> {
+    tokio::task::spawn_blocking(move || open_folder_dialog(initial_dir.as_deref()))
+        .await
+        .map_err(|e| LaikaError::Other(e.to_string()))?
+}
+
+#[cfg(target_os = "windows")]
+fn open_folder_dialog(initial_dir: Option<&str>) -> LaikaResult<Option<String>> {
+    use std::os::windows::process::CommandExt;
+    use std::process::Command;
+
+    let escaped_initial = initial_dir
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.replace('\'', "''"))
+        .unwrap_or_default();
+
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; \
+         $dlg = New-Object System.Windows.Forms.FolderBrowserDialog; \
+         $dlg.Description = 'Select LaikaMC installation folder'; \
+         $dlg.ShowNewFolderButton = $true; \
+         if ('{escaped_initial}' -ne '' -and (Test-Path '{escaped_initial}')) {{ $dlg.SelectedPath = '{escaped_initial}' }}; \
+         if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ Write-Output $dlg.SelectedPath }}"
+    );
+
+    let output = Command::new("powershell")
+        .args(["-NoProfile", "-STA", "-Command", &script])
+        .creation_flags(0x08000000)
+        .output()
+        .map_err(|e| LaikaError::Other(format!("Could not open folder picker: {e}")))?;
+
+    let chosen = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if chosen.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(chosen))
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn open_folder_dialog(_initial_dir: Option<&str>) -> LaikaResult<Option<String>> {
+    Ok(None)
+}
+
 #[cfg(test)]
 mod tests {
     use super::detect_local_content_type;

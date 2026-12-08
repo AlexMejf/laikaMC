@@ -60,6 +60,12 @@ const MESSAGES: Record<LauncherLanguage, Record<string, string>> = {
     "settings.subtitle": "Configure language, default RAM, Java runtime, and Offline Mode.",
     "settings.language": "Language",
     "settings.languageDesc": "Choose the display language for the LaikaMC interface.",
+    "settings.storage": "Installation Folder",
+    "settings.storageDesc":
+      "Choose where Minecraft downloads, versions, assets, runtimes, and instances are saved.",
+    "settings.browse": "Browse...",
+    "settings.reset": "Reset default",
+    "settings.activePath": "Active path",
     "settings.launchBehavior": "Launch Behavior",
     "settings.hideOnLaunch": "Hide to system tray when launching Minecraft",
     "settings.hideOnLaunchDesc":
@@ -134,6 +140,12 @@ const MESSAGES: Record<LauncherLanguage, Record<string, string>> = {
     "settings.subtitle": "Configura idioma, RAM predeterminada, Java y modo offline.",
     "settings.language": "Idioma",
     "settings.languageDesc": "Elige el idioma de la interfaz de LaikaMC.",
+    "settings.storage": "Ubicación de instalación",
+    "settings.storageDesc":
+      "Elige en qué carpeta se guardarán las descargas de Minecraft, versiones, recursos, Java e instancias.",
+    "settings.browse": "Elegir carpeta...",
+    "settings.reset": "Restaurar",
+    "settings.activePath": "Ruta activa",
     "settings.launchBehavior": "Comportamiento al iniciar",
     "settings.hideOnLaunch": "Ocultar en la bandeja del sistema al abrir Minecraft",
     "settings.hideOnLaunchDesc":
@@ -208,6 +220,12 @@ const MESSAGES: Record<LauncherLanguage, Record<string, string>> = {
     "settings.subtitle": "配置界面语言、默认内存、Java 环境与离线模式。",
     "settings.language": "语言",
     "settings.languageDesc": "选择 LaikaMC 启动器的界面显示语言。",
+    "settings.storage": "安装与下载路径",
+    "settings.storageDesc":
+      "自定义 Minecraft 版本、资源文件、Java 运行环境与游戏实例的保存位置。",
+    "settings.browse": "选择文件夹...",
+    "settings.reset": "恢复默认",
+    "settings.activePath": "当前路径",
     "settings.launchBehavior": "启动行为",
     "settings.hideOnLaunch": "启动 Minecraft 时隐藏到系统托盘",
     "settings.hideOnLaunchDesc":

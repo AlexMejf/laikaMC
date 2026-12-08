@@ -150,8 +150,8 @@ pub async fn save_settings(
             "Invalid default RAM range (512MB - 65536MB)".to_string(),
         ));
     }
-    state.save_settings(settings.clone()).await?;
-    Ok(settings)
+    state.save_settings(settings).await?;
+    Ok(state.settings.read().await.clone())
 }
 
 #[tauri::command]
@@ -172,8 +172,8 @@ pub async fn elyby_login(
     let mut settings = state.settings.read().await.clone();
     settings.offline_mode = false;
     settings.elyby_session = Some(session);
-    state.save_settings(settings.clone()).await?;
-    Ok(settings)
+    state.save_settings(settings).await?;
+    Ok(state.settings.read().await.clone())
 }
 
 #[tauri::command]
@@ -181,8 +181,8 @@ pub async fn elyby_logout(state: State<'_, AppState>) -> LaikaResult<LauncherSet
     let mut settings = state.settings.read().await.clone();
     settings.elyby_session = None;
     settings.offline_mode = true;
-    state.save_settings(settings.clone()).await?;
-    Ok(settings)
+    state.save_settings(settings).await?;
+    Ok(state.settings.read().await.clone())
 }
 
 #[tauri::command]
@@ -214,8 +214,8 @@ pub async fn msa_browser_login(
     settings.offline_mode = false;
     settings.microsoft_client_id = Some(session.client_id.clone());
     settings.microsoft_session = Some(session);
-    state.save_settings(settings.clone()).await?;
-    Ok(settings)
+    state.save_settings(settings).await?;
+    Ok(state.settings.read().await.clone())
 }
 
 #[tauri::command]
@@ -223,8 +223,8 @@ pub async fn msa_logout(state: State<'_, AppState>) -> LaikaResult<LauncherSetti
     let mut settings = state.settings.read().await.clone();
     settings.microsoft_session = None;
     settings.offline_mode = true;
-    state.save_settings(settings.clone()).await?;
-    Ok(settings)
+    state.save_settings(settings).await?;
+    Ok(state.settings.read().await.clone())
 }
 
 #[tauri::command]

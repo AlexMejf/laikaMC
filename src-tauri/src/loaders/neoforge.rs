@@ -146,7 +146,8 @@ async fn run_neoforge_installer(
     };
     download_single(&state.http, &task).await?;
 
-    let profiles_json = state.base_dir.join("launcher_profiles.json");
+    let data_dir = state.data_dir();
+    let profiles_json = data_dir.join("launcher_profiles.json");
     if !profiles_json.is_file() {
         tokio::fs::write(&profiles_json, r#"{"profiles":{}}"#).await?;
     }
@@ -164,7 +165,7 @@ async fn run_neoforge_installer(
     cmd.arg("-jar")
         .arg(&installer_path)
         .arg("--installClient")
-        .arg(&state.base_dir);
+        .arg(&data_dir);
 
     #[cfg(target_os = "windows")]
     {

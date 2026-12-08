@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Globe, RefreshCw, Save } from "lucide-react";
 import { LanguageFlagIcon } from "../components/LanguageFlagIcon";
+import { StorageSettingsCard } from "../components/StorageSettingsCard";
 import { LANGUAGE_META, normalizeLanguage, t } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type {
@@ -18,6 +19,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
   const [draft, setDraft] = useState<LauncherSettings>(settings);
   const [javaList, setJavaList] = useState<JavaInstallation[]>([]);
   const [systemRamMb, setSystemRamMb] = useState<number>(8192);
+  const [defaultDataDir, setDefaultDataDir] = useState<string>("");
   const [detecting, setDetecting] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +58,10 @@ export function Settings({ settings, onSave }: SettingsProps) {
       .getSystemMemoryMb()
       .then((mb) => setSystemRamMb(mb))
       .catch(() => setSystemRamMb(8192));
+    tauriApi
+      .getDefaultDataDir()
+      .then((dir) => setDefaultDataDir(dir))
+      .catch(() => {});
   }, []);
 
   const maxSliderMb = Math.max(2048, Math.floor(systemRamMb / 512) * 512);
@@ -128,6 +134,16 @@ export function Settings({ settings, onSave }: SettingsProps) {
             })}
           </div>
         </section>
+
+        <StorageSettingsCard
+          language={language}
+          dataDirOverride={draft.dataDirOverride}
+          defaultDataDir={defaultDataDir}
+          onChange={(nextPath) =>
+            setDraft({ ...draft, dataDirOverride: nextPath })
+          }
+          onError={(msg) => setError(msg)}
+        />
 
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">

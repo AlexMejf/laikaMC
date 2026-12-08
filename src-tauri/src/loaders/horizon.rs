@@ -127,10 +127,11 @@ pub async fn launch_horizon_instance(
             .and_then(|p| p.parent())
             .ok_or_else(|| LaikaError::Java("Could not determine JAVA_HOME".to_string()))?;
 
+        let data_dir = state.data_dir();
         run_horizon_prepare(
             &prepare_bin,
             &horizon_root,
-            &state.base_dir,
+            &data_dir,
             &pinned_manifest_path,
             &server_jar,
             &resources_dir,

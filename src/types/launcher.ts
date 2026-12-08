@@ -73,6 +73,7 @@ export interface LauncherSettings {
   microsoftSession: MicrosoftSession | null;
   microsoftClientId: string | null;
   language: LauncherLanguage;
+  dataDirOverride: string | null;
 }
 
 export interface VersionSummary {

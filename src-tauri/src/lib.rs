@@ -82,6 +82,8 @@ pub fn run() {
             commands::instances::toggle_mod,
             commands::instances::remove_mod,
             commands::local_mods::import_local_mod,
+            commands::local_mods::get_default_data_dir,
+            commands::local_mods::pick_data_directory,
             commands::instances::get_settings,
             commands::instances::save_settings,
             commands::instances::detect_java,

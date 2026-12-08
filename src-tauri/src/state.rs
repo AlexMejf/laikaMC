@@ -76,6 +76,8 @@ pub struct LauncherSettings {
     pub microsoft_client_id: Option<String>,
     #[serde(default = "default_language")]
     pub language: String,
+    #[serde(default)]
+    pub data_dir_override: Option<String>,
 }
 
 fn default_true() -> bool {
@@ -103,12 +105,14 @@ impl Default for LauncherSettings {
             microsoft_session: None,
             microsoft_client_id: None,
             language: default_language(),
+            data_dir_override: None,
         }
     }
 }
 
 pub struct AppState {
     pub base_dir: PathBuf,
+    pub active_data_dir: std::sync::RwLock<PathBuf>,
     pub http: reqwest::Client,
     pub manifest_cache: RwLock<Option<VersionManifest>>,
     pub horizon_mods_cache: RwLock<Option<Vec<HorizonModEntry>>>,
@@ -121,18 +125,19 @@ impl AppState {
             .unwrap_or_else(|| PathBuf::from("."))
             .join("LaikaMC");
 
-        for sub in ["assets", "libraries", "versions", "runtimes", "instances"] {
-            std::fs::create_dir_all(base_dir.join(sub))?;
-        }
+        std::fs::create_dir_all(&base_dir)?;
 
         let http = reqwest::Client::builder()
             .user_agent(USER_AGENT)
             .build()?;
 
         let settings = load_settings_sync(&base_dir).unwrap_or_default();
+        let resolved_data_dir = resolve_data_dir(&base_dir, settings.data_dir_override.as_deref());
+        ensure_data_subdirs(&resolved_data_dir)?;
 
         Ok(Self {
             base_dir,
+            active_data_dir: std::sync::RwLock::new(resolved_data_dir),
             http,
             manifest_cache: RwLock::new(None),
             horizon_mods_cache: RwLock::new(None),
@@ -140,24 +145,31 @@ impl AppState {
         })
     }
 
+    pub fn data_dir(&self) -> PathBuf {
+        self.active_data_dir
+            .read()
+            .map(|g| g.clone())
+            .unwrap_or_else(|_| self.base_dir.clone())
+    }
+
     pub fn assets_dir(&self) -> PathBuf {
-        self.base_dir.join("assets")
+        self.data_dir().join("assets")
     }
 
     pub fn libraries_dir(&self) -> PathBuf {
-        self.base_dir.join("libraries")
+        self.data_dir().join("libraries")
     }
 
     pub fn versions_dir(&self) -> PathBuf {
-        self.base_dir.join("versions")
+        self.data_dir().join("versions")
     }
 
     pub fn runtimes_dir(&self) -> PathBuf {
-        self.base_dir.join("runtimes")
+        self.data_dir().join("runtimes")
     }
 
     pub fn instances_dir(&self) -> PathBuf {
-        self.base_dir.join("instances")
+        self.data_dir().join("instances")
     }
 
     pub fn instance_dir(&self, id: &str) -> LaikaResult<PathBuf> {
@@ -165,10 +177,34 @@ impl AppState {
         Ok(self.instances_dir().join(id))
     }
 
-    pub async fn save_settings(&self, updated: LauncherSettings) -> LaikaResult<()> {
+    pub async fn save_settings(&self, mut updated: LauncherSettings) -> LaikaResult<()> {
+        let clean_override = updated
+            .data_dir_override
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string);
+
+        if let Some(ref raw) = clean_override {
+            let p = PathBuf::from(raw);
+            if !p.is_absolute() {
+                return Err(LaikaError::Validation(
+                    "Installation directory must be an absolute path".to_string(),
+                ));
+            }
+            ensure_data_subdirs(&p)?;
+        }
+
+        updated.data_dir_override = clean_override;
+        let next_data_dir = resolve_data_dir(&self.base_dir, updated.data_dir_override.as_deref());
+        ensure_data_subdirs(&next_data_dir)?;
+
         let path = self.base_dir.join("settings.json");
         let content = serde_json::to_string_pretty(&updated)?;
         tokio::fs::write(&path, content).await?;
+        if let Ok(mut dir_guard) = self.active_data_dir.write() {
+            *dir_guard = next_data_dir;
+        }
         let mut guard = self.settings.write().await;
         *guard = updated;
         Ok(())
@@ -215,6 +251,27 @@ impl AppState {
 fn load_settings_sync(base_dir: &Path) -> Option<LauncherSettings> {
     let raw = std::fs::read_to_string(base_dir.join("settings.json")).ok()?;
     serde_json::from_str(&raw).ok()
+}
+
+fn resolve_data_dir(base_dir: &Path, override_path: Option<&str>) -> PathBuf {
+    match override_path.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(raw) => {
+            let p = PathBuf::from(raw);
+            if p.is_absolute() {
+                p
+            } else {
+                base_dir.to_path_buf()
+            }
+        }
+        None => base_dir.to_path_buf(),
+    }
+}
+
+fn ensure_data_subdirs(dir: &Path) -> LaikaResult<()> {
+    for sub in ["assets", "libraries", "versions", "runtimes", "instances"] {
+        std::fs::create_dir_all(dir.join(sub))?;
+    }
+    Ok(())
 }
 
 pub fn validate_safe_id(id: &str) -> LaikaResult<()> {

@@ -31,6 +31,7 @@ const DEFAULT_SETTINGS: LauncherSettings = {
   microsoftSession: null,
   microsoftClientId: null,
   language: "en",
+  dataDirOverride: null,
 };
 
 export function App() {
@@ -86,8 +87,13 @@ export function App() {
   const language = normalizeLanguage(settings.language);
 
   const handleSaveSettings = async (updated: LauncherSettings) => {
+    const prevDir = settings.dataDirOverride ?? null;
     const saved = await tauriApi.saveSettings(updated);
     setSettings(saved);
+    if ((saved.dataDirOverride ?? null) !== prevDir) {
+      const instList = await tauriApi.listInstances();
+      setInstances(instList);
+    }
   };
 
   const handleSelectInstance = async (id: string) => {
