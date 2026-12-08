@@ -91,8 +91,8 @@ pub async fn install_modrinth_project(
 
         if let Some(em) = emitter {
             em.emit(
-                "Contenido",
-                &format!("Descargando {}", project.title),
+                "Content",
+                &format!("Downloading {}", project.title),
                 newly_installed.len(),
                 newly_installed.len() + queue.len() + 1,
             );
@@ -159,8 +159,8 @@ pub async fn install_modrinth_project(
 
     if let Some(em) = emitter {
         em.emit(
-            "Contenido",
-            "Instalación completada",
+            "Content",
+            "Installation complete",
             newly_installed.len(),
             newly_installed.len().max(1),
         );

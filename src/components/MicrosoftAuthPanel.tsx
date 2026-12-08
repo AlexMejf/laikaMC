@@ -49,14 +49,14 @@ export function MicrosoftAuthPanel({
       <div className="space-y-4">
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/35 p-4 text-xs text-emerald-100">
           <p className="font-bold text-white">
-            Conectado con Microsoft: {settings.microsoftSession.username}
+            Signed in with Microsoft: {settings.microsoftSession.username}
           </p>
           <p className="mt-1 font-mono text-[11px] text-emerald-300/90">
             UUID: {settings.microsoftSession.uuid}
           </p>
           <p className="mt-2 text-zinc-300">
-            Tus tokens se renuevan automáticamente al lanzar Minecraft y puedes
-            entrar a servidores oficiales/premium con tu skin oficial.
+            Your tokens refresh automatically when launching Minecraft, allowing
+            you to join official servers with your official skin.
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export function MicrosoftAuthPanel({
             className="flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-red-950/50 px-4 py-2 text-xs font-bold text-red-200 hover:bg-red-900/60"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Cerrar sesión Microsoft
+            Sign out of Microsoft
           </button>
         </div>
       </div>
@@ -78,9 +78,9 @@ export function MicrosoftAuthPanel({
   return (
     <div className="space-y-4">
       <p className="text-xs leading-relaxed text-zinc-300">
-        Se abrirá el inicio de sesión oficial de <strong>Microsoft</strong> en
-        tu navegador y al confirmar regresarás automáticamente a{" "}
-        <strong>LaikaMC</strong>.
+        Your browser will open the official <strong>Microsoft</strong> sign-in
+        page and return automatically to <strong>LaikaMC</strong> once
+        confirmed.
       </p>
 
       <button
@@ -92,12 +92,12 @@ export function MicrosoftAuthPanel({
         {busy ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Esperando confirmación en tu navegador...
+            Waiting for confirmation in your browser...
           </>
         ) : (
           <>
             <ExternalLink className="h-4 w-4" />
-            Iniciar sesión con Microsoft
+            Sign in with Microsoft
           </>
         )}
       </button>

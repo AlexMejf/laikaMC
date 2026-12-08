@@ -15,16 +15,16 @@ export function ModrinthPage({
       <header className="flex items-center justify-between pb-1">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-white">
-            Explorar
+            Explore
           </h2>
           <p className="mt-1 text-sm text-zinc-300">
-            Instala mods, plugins, shaders y resourcepacks con resolución
-            automática de dependencias.
+            Install mods, plugins, shaders, and resource packs with automatic
+            dependency resolution.
           </p>
         </div>
         {activeInstance && (
           <div className="glass-panel rounded-xl px-3.5 py-2 text-right font-mono text-xs">
-            <span className="block text-zinc-400">Instalando en:</span>
+            <span className="block text-zinc-400">Installing into:</span>
             <span className="font-bold text-emerald-300">
               {activeInstance.name} ({activeInstance.mcVersion} ·{" "}
               {activeInstance.loaderType})

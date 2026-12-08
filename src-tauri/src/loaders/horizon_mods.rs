@@ -149,7 +149,7 @@ pub async fn install_horizon_mod(
     tokio::fs::create_dir_all(&folder).await?;
 
     if let Some(em) = emitter {
-        em.emit("Contenido", &format!("Descargando {}", entry.name), 0, 1);
+        em.emit("Content", &format!("Downloading {}", entry.name), 0, 1);
     }
 
     let url = format!("{HORIZON_MODS_FILES_BASE}/{}", entry.file);
@@ -194,7 +194,7 @@ pub async fn install_horizon_mod(
     state.save_instance(&instance).await?;
 
     if let Some(em) = emitter {
-        em.emit("Contenido", "Instalación completada", 1, 1);
+        em.emit("Content", "Installation complete", 1, 1);
     }
 
     Ok(vec![record])

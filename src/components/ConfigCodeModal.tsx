@@ -18,7 +18,7 @@ export function ConfigCodeModal({
 }: ConfigCodeModalProps) {
   const [copied, setCopied] = useState(false);
   const [rawCode, setRawCode] = useState("");
-  const [instanceName, setInstanceName] = useState("Instancia Importada");
+  const [instanceName, setInstanceName] = useState("Imported Instance");
   const [preview, setPreview] = useState<ConfigCodePayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -60,8 +60,8 @@ export function ConfigCodeModal({
         <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
           <h2 className="text-base font-bold text-white">
             {mode === "export"
-              ? "Código de Configuración (CFG1)"
-              : "Importar Código de Configuración"}
+              ? "Configuration Code (CFG1)"
+              : "Import Configuration Code"}
           </h2>
           <button
             type="button"
@@ -75,8 +75,8 @@ export function ConfigCodeModal({
         {mode === "export" ? (
           <div className="space-y-4">
             <p className="text-xs text-zinc-300">
-              Comparte este código para replicar la versión, loader, RAM y mods
-              sin transferir archivos.
+              Share this code to replicate the version, loader, RAM, and mods
+              without transferring any files.
             </p>
             <textarea
               readOnly
@@ -93,12 +93,12 @@ export function ConfigCodeModal({
                 {copied ? (
                   <>
                     <Check className="h-4 w-4" />
-                    Copiado
+                    Copied
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    Copiar Código
+                    Copy Code
                   </>
                 )}
               </button>
@@ -108,7 +108,7 @@ export function ConfigCodeModal({
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
-                Pega un código CFG1_...
+                Paste a CFG1_... code
               </label>
               <textarea
                 value={rawCode}
@@ -125,7 +125,7 @@ export function ConfigCodeModal({
                 onClick={handlePreview}
                 className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-zinc-100 hover:border-emerald-400/60 hover:bg-white/10"
               >
-                Validar y Previsualizar
+                Validate &amp; Preview
               </button>
             </div>
 
@@ -154,7 +154,7 @@ export function ConfigCodeModal({
 
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
-                    Nombre de la nueva instancia
+                    New instance name
                   </label>
                   <input
                     type="text"
@@ -172,8 +172,8 @@ export function ConfigCodeModal({
                 >
                   <Download className="h-4 w-4" />
                   {loading
-                    ? "Creando instancia y descargando mods..."
-                    : "Confirmar e Instalar"}
+                    ? "Creating instance & downloading mods..."
+                    : "Confirm & Install"}
                 </button>
               </div>
             )}

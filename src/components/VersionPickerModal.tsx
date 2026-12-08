@@ -40,12 +40,12 @@ export function VersionPickerModal({
         <div className="mb-3 flex items-start justify-between gap-3 border-b border-white/10 pb-3">
           <div>
             <h2 className="text-base font-bold text-white">
-              Elegir versión — {projectTitle}
+              Select Version — {projectTitle}
             </h2>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-amber-300">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              No hay versión oficial para MC {targetMcVersion} ({targetLoader}).
-              Puedes instalar otra versión manualmente:
+              No official release for MC {targetMcVersion} ({targetLoader}).
+              You can still pick and install another version manually:
             </p>
           </div>
           <button
@@ -61,14 +61,14 @@ export function VersionPickerModal({
           type="text"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder="Filtrar por versión de MC, loader o número..."
+          placeholder="Filter by MC version, loader, or version number..."
           className="mb-3 w-full rounded-xl border border-white/15 bg-zinc-950/70 px-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
         />
 
         <div className="flex-1 divide-y divide-white/10 overflow-y-auto rounded-xl border border-white/10 bg-zinc-950/50">
           {filtered.length === 0 ? (
             <p className="p-6 text-center text-xs text-zinc-400">
-              No hay versiones que coincidan con el filtro.
+              No versions match your filter.
             </p>
           ) : (
             filtered.slice(0, 60).map((ver) => (
@@ -108,8 +108,8 @@ export function VersionPickerModal({
                 >
                   <Download className="h-3.5 w-3.5" />
                   {installingVersionId === ver.id
-                    ? "Instalando..."
-                    : "Instalar"}
+                    ? "Installing..."
+                    : "Install"}
                 </button>
               </div>
             ))

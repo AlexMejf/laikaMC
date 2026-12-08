@@ -96,7 +96,7 @@ pub async fn download_adoptium_jre(
     }
 
     if let Some(em) = emitter {
-        em.emit("Java", &format!("Consultando Adoptium JRE {major}..."), 0, 2);
+        em.emit("Java", &format!("Fetching Adoptium JRE {major}..."), 0, 2);
     }
 
     let url = format!(
@@ -120,12 +120,12 @@ pub async fn download_adoptium_jre(
         .find(|p| p.name.ends_with(".zip"))
         .ok_or_else(|| {
             LaikaError::Java(format!(
-                "No se encontró paquete ZIP de Adoptium JRE {major} para este sistema"
+                "No Adoptium JRE {major} ZIP package found for this system"
             ))
         })?;
 
     if let Some(em) = emitter {
-        em.emit("Java", &format!("Descargando {}", pkg.name), 1, 2);
+        em.emit("Java", &format!("Downloading {}", pkg.name), 1, 2);
     }
 
     let bytes = state
@@ -163,12 +163,12 @@ pub async fn download_adoptium_jre(
     let _ = tokio::fs::remove_file(&zip_path).await;
 
     if let Some(em) = emitter {
-        em.emit("Java", &format!("JRE {major} listo"), 2, 2);
+        em.emit("Java", &format!("JRE {major} ready"), 2, 2);
     }
 
     find_java_bin_in_dir(&target_dir, java_binary_name()).ok_or_else(|| {
         LaikaError::Java(format!(
-            "No se encontró el binario de Java tras extraer JRE {major}"
+            "Java binary not found after extracting JRE {major}"
         ))
     })
 }

@@ -20,7 +20,7 @@ export function GlassSelect({
   value,
   options,
   onChange,
-  placeholder = "Seleccionar...",
+  placeholder = "Select...",
   disabled = false,
   searchable = false,
 }: GlassSelectProps) {
@@ -103,7 +103,7 @@ export function GlassSelect({
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filtrar..."
+                placeholder="Filter..."
                 className="w-full bg-transparent text-xs text-white placeholder:text-zinc-500 focus:outline-none"
               />
             </div>
@@ -112,7 +112,7 @@ export function GlassSelect({
           <div className="max-h-56 overflow-y-auto p-1">
             {filtered.length === 0 ? (
               <p className="px-3 py-4 text-center text-xs text-zinc-500">
-                Sin resultados
+                No results
               </p>
             ) : (
               filtered.map((opt) => {

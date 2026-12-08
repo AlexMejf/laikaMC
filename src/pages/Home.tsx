@@ -75,7 +75,7 @@ export function Home({
       <button
         type="button"
         onClick={onOpenProfile}
-        title={`${cleanUser} (${offlineMode ? "Offline" : "Ely.by"}) — Configurar perfil y skin`}
+        title={`${cleanUser} (${offlineMode ? "Offline" : "Online"}) — Configure profile & skin`}
         className="glass-panel group absolute right-0 top-0 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-emerald-400/40 text-base font-black text-emerald-300 shadow-xl shadow-black/40 transition-all hover:scale-105 hover:border-emerald-300"
       >
         {!avatarFailed ? (
@@ -96,7 +96,7 @@ export function Home({
         <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-emerald-300 backdrop-blur-md">
           {activeInstance
             ? `MC ${activeInstance.mcVersion} · ${activeInstance.loaderType}`
-            : "Listo para comenzar"}
+            : "Ready to start"}
         </span>
 
         <h2 className="mt-3 text-4xl font-black tracking-tight text-white drop-shadow-sm">
@@ -107,14 +107,14 @@ export function Home({
           {activeInstance
             ? `${
                 activeInstance.loaderType === "horizon"
-                  ? "Nativo en Rust"
+                  ? "Native Rust"
                   : customRamEnabled
                   ? `${defaultMinRamMb}–${defaultMaxRamMb} MB RAM`
-                  : "RAM automática"
+                  : "Auto RAM"
               } · ${
                 activeInstance.installedMods.filter((m) => m.enabled).length
-              } mods activos`
-            : "Instala tu primera versión de Minecraft para empezar a jugar"}
+              } active mods`
+            : "Install your first Minecraft version to start playing"}
         </p>
       </div>
 
@@ -127,10 +127,10 @@ export function Home({
         >
           <Play className="h-6 w-6 fill-current transition-transform group-hover:translate-x-0.5" />
           {launchState === "starting"
-            ? "Iniciando..."
+            ? "Starting..."
             : launchState === "running"
-            ? "Ejecutando..."
-            : "Jugar"}
+            ? "Running..."
+            : "Play"}
         </button>
       ) : (
         <button
@@ -139,7 +139,7 @@ export function Home({
           className="group flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 px-10 py-5 text-lg font-black uppercase tracking-widest text-zinc-950 shadow-2xl shadow-emerald-500/30 transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.99]"
         >
           <Download className="h-6 w-6" />
-          Instalar
+          Install
         </button>
       )}
 
@@ -158,7 +158,7 @@ export function Home({
       {instances.length > 0 && (
         <div className="glass-panel w-full max-w-md rounded-2xl p-4">
           <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            Instancia
+            Instance
           </label>
           <GlassSelect
             value={activeInstance?.id ?? ""}
@@ -181,14 +181,14 @@ export function Home({
               className="flex items-center gap-2 text-xs font-semibold text-zinc-200 hover:text-white"
             >
               <Terminal className="h-3.5 w-3.5 text-emerald-400" />
-              {showLogs ? "Ocultar consola" : `Ver consola (${logs.length})`}
+              {showLogs ? "Hide console" : `Show console (${logs.length})`}
             </button>
             <button
               type="button"
               onClick={onClearLogs}
               className="text-xs text-zinc-400 hover:text-white"
             >
-              Limpiar
+              Clear
             </button>
           </div>
           {showLogs && (

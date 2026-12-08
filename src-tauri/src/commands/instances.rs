@@ -27,12 +27,12 @@ pub async fn create_instance(
     let clean_name = name.trim();
     if clean_name.is_empty() || clean_name.len() > 64 {
         return Err(LaikaError::Validation(
-            "El nombre debe tener entre 1 y 64 caracteres".to_string(),
+            "Name must be between 1 and 64 characters".to_string(),
         ));
     }
     if min_ram_mb < 512 || max_ram_mb > 65536 || min_ram_mb > max_ram_mb {
         return Err(LaikaError::Validation(
-            "Rango de RAM inválido (512MB - 65536MB)".to_string(),
+            "Invalid RAM range (512MB - 65536MB)".to_string(),
         ));
     }
 
@@ -88,7 +88,7 @@ pub async fn toggle_mod(
         .installed_mods
         .iter_mut()
         .find(|m| m.project_id == project_id)
-        .ok_or_else(|| LaikaError::Other("Mod no encontrado en la instancia".to_string()))?;
+        .ok_or_else(|| LaikaError::Other("Mod not found in instance".to_string()))?;
 
     let folder = instance_dir.join(target_folder_for_type(&target_mod.project_type));
     let active_path = folder.join(&target_mod.file_name);
@@ -147,7 +147,7 @@ pub async fn save_settings(
         || settings.default_min_ram_mb > settings.default_max_ram_mb
     {
         return Err(LaikaError::Validation(
-            "Rango de RAM por defecto inválido (512MB - 65536MB)".to_string(),
+            "Invalid default RAM range (512MB - 65536MB)".to_string(),
         ));
     }
     state.save_settings(settings.clone()).await?;

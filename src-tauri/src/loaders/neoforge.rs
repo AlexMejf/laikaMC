@@ -134,7 +134,7 @@ async fn run_neoforge_installer(
         .join(&installer_name);
 
     if let Some(em) = emitter {
-        em.emit("NeoForge", &format!("Descargando {installer_name}"), 0, 2);
+        em.emit("NeoForge", &format!("Downloading {installer_name}"), 0, 2);
     }
 
     let task = DownloadTask {
@@ -154,7 +154,7 @@ async fn run_neoforge_installer(
     if let Some(em) = emitter {
         em.emit(
             "NeoForge",
-            &format!("Instalando parches de NeoForge {version} (puede tardar 1-2 min)..."),
+            &format!("Installing NeoForge {version} patches (may take 1-2 min)..."),
             1,
             2,
         );
@@ -172,7 +172,7 @@ async fn run_neoforge_installer(
     }
 
     let output = cmd.output().await.map_err(|e| {
-        LaikaError::Launch(format!("No se pudo ejecutar el instalador de NeoForge: {e}"))
+        LaikaError::Launch(format!("Could not run NeoForge installer: {e}"))
     })?;
 
     if !output.status.success() {
@@ -184,12 +184,12 @@ async fn run_neoforge_installer(
             stderr.lines().rev().take(6).collect::<Vec<_>>().join(" | ")
         };
         return Err(LaikaError::Launch(format!(
-            "El instalador de NeoForge falló: {detail}"
+            "NeoForge installer failed: {detail}"
         )));
     }
 
     if let Some(em) = emitter {
-        em.emit("NeoForge", &format!("NeoForge {version} listo"), 2, 2);
+        em.emit("NeoForge", &format!("NeoForge {version} ready"), 2, 2);
     }
 
     Ok(())

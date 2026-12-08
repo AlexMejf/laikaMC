@@ -49,7 +49,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
     setSavedMsg(null);
     try {
       await onSave(draft);
-      setSavedMsg("Ajustes guardados correctamente.");
+      setSavedMsg("Settings saved successfully.");
     } catch (err) {
       setError(String(err));
     }
@@ -59,26 +59,26 @@ export function Settings({ settings, onSave }: SettingsProps) {
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
       <header className="pb-1">
         <h2 className="text-2xl font-bold tracking-tight text-white">
-          Ajustes
+          Settings
         </h2>
         <p className="mt-1 text-sm text-zinc-300">
-          Configura memoria RAM por defecto, entorno Java y Modo Offline.
+          Configure default RAM, Java runtime, and Offline Mode.
         </p>
       </header>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Comportamiento al lanzar
+            Launch Behavior
           </h3>
           <label className="flex items-center justify-between gap-4">
             <div>
               <span className="block text-sm font-semibold text-white">
-                Ocultar en la bandeja del sistema al abrir Minecraft
+                Hide to system tray when launching Minecraft
               </span>
               <span className="text-xs text-zinc-400">
-                Mantiene LaikaMC activo en segundo plano sin cerrar la app y la
-                vuelve a mostrar automáticamente al salir del juego.
+                Keeps LaikaMC running in the background and automatically
+                restores the window when the game closes.
               </span>
             </div>
             <input
@@ -94,15 +94,16 @@ export function Settings({ settings, onSave }: SettingsProps) {
 
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Autenticación
+            Authentication
           </h3>
           <label className="flex items-center justify-between gap-4">
             <div>
               <span className="block text-sm font-semibold text-white">
-                Modo Offline (Local)
+                Offline Mode (Local)
               </span>
               <span className="text-xs text-zinc-400">
-                Genera UUID v3 determinístico sin requerir cuenta Microsoft.
+                Generates a deterministic UUID v3 without requiring a Microsoft
+                account.
               </span>
             </div>
             <input
@@ -118,7 +119,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
           {draft.offlineMode && (
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
-                Nombre de usuario Offline (3–16 caracteres)
+                Offline Username (3–16 characters)
               </label>
               <input
                 type="text"
@@ -136,21 +137,21 @@ export function Settings({ settings, onSave }: SettingsProps) {
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              Memoria JVM
+              JVM Memory
             </h3>
             <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
-              RAM del sistema: {(systemRamMb / 1024).toFixed(1)} GB
+              System RAM: {(systemRamMb / 1024).toFixed(1)} GB
             </span>
           </div>
 
           <label className="flex items-center justify-between gap-4">
             <div>
               <span className="block text-sm font-semibold text-white">
-                Limitar memoria JVM manualmente
+                Manually limit JVM memory
               </span>
               <span className="text-xs text-zinc-400">
-                Desactivado por defecto para que Java administre la memoria
-                automáticamente según tu equipo.
+                Disabled by default so Java manages memory automatically based
+                on your hardware.
               </span>
             </div>
             <input
@@ -167,7 +168,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
             <div className="space-y-4 border-t border-white/10 pt-4">
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-zinc-300">RAM Mínima (-Xms)</span>
+                  <span className="text-zinc-300">Minimum RAM (-Xms)</span>
                   <span className="font-mono font-semibold text-emerald-300">
                     {formatRam(Math.min(draft.defaultMinRamMb, maxSliderMb))}
                   </span>
@@ -192,7 +193,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-zinc-300">RAM Máxima (-Xmx)</span>
+                  <span className="text-zinc-300">Maximum RAM (-Xmx)</span>
                   <span className="font-mono font-semibold text-emerald-300">
                     {formatRam(Math.min(draft.defaultMaxRamMb, maxSliderMb))}
                   </span>
@@ -230,14 +231,14 @@ export function Settings({ settings, onSave }: SettingsProps) {
               className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1 text-xs text-zinc-200 hover:border-emerald-400/60"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              {detecting ? "Buscando..." : "Detectar"}
+              {detecting ? "Scanning..." : "Detect"}
             </button>
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs text-zinc-300">
-              Ruta manual de Java (dejar vacío para detección / descarga
-              automática vía Adoptium)
+              Custom Java path (leave empty for automatic detection / download
+              via Adoptium)
             </label>
             <input
               type="text"
@@ -248,7 +249,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
                   javaPathOverride: e.target.value.trim() || null,
                 })
               }
-              placeholder="Automático (recomendado)"
+              placeholder="Automatic (recommended)"
               className="w-full rounded-xl border border-white/15 bg-zinc-950/70 px-3 py-2 font-mono text-xs text-white"
             />
           </div>
@@ -276,7 +277,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
                     }
                     className="shrink-0 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] text-zinc-200 hover:border-emerald-400/60"
                   >
-                    Usar
+                    Use
                   </button>
                 </div>
               ))}
@@ -301,7 +302,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
             className="flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
           >
             <Save className="h-4 w-4" />
-            Guardar Ajustes
+            Save Settings
           </button>
         </div>
       </form>

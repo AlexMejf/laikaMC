@@ -166,7 +166,7 @@ pub async fn resolve_and_download_libraries(
         }
     }
 
-    download_batch(&state.http, tasks, "Librerías", emitter).await?;
+    download_batch(&state.http, tasks, "Libraries", emitter).await?;
 
     if !native_jars.is_empty() {
         tokio::fs::create_dir_all(natives_dir).await?;

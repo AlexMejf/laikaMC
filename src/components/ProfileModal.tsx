@@ -103,7 +103,7 @@ export function ProfileModal({
     try {
       const updated = await tauriApi.applySkin(item.textureHash);
       onSettingsReplaced(updated);
-      setStatusMsg(`Skin "${item.name}" aplicada a tu perfil e instancias.`);
+      setStatusMsg(`Skin "${item.name}" applied to your profile & instances.`);
     } catch (err) {
       setError(String(err));
     } finally {
@@ -117,7 +117,7 @@ export function ProfileModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
       <div className="glass-panel flex max-h-[85vh] w-full max-w-xl flex-col rounded-2xl p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-          <h2 className="text-base font-bold text-white">Perfil y Skins</h2>
+          <h2 className="text-base font-bold text-white">Profile &amp; Skins</h2>
           <button
             type="button"
             onClick={onClose}
@@ -147,10 +147,10 @@ export function ProfileModal({
             <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">
               <Shield className="h-3 w-3" />
               {isMsaActive
-                ? "Microsoft (Oficial)"
+                ? "Microsoft (Official)"
                 : settings.selectedSkinHash
-                ? "Skin personalizada"
-                : "Modo Offline"}
+                ? "Custom Skin"
+                : "Offline Mode"}
             </span>
           </div>
         </div>
@@ -211,7 +211,7 @@ export function ProfileModal({
             <div>
               <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
                 <User className="h-3.5 w-3.5 text-emerald-400" />
-                Nombre de usuario (3–16 caracteres)
+                Username (3–16 characters)
               </label>
               <input
                 type="text"
@@ -219,7 +219,7 @@ export function ProfileModal({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 maxLength={16}
-                placeholder="Ej. Alex_MC"
+                placeholder="e.g. Alex_MC"
                 className="w-full rounded-xl border border-white/15 bg-zinc-950/75 px-3.5 py-2.5 font-mono text-sm text-white focus:border-emerald-400 focus:outline-none"
               />
             </div>
@@ -228,11 +228,11 @@ export function ProfileModal({
               <div>
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
                   <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-                  Skins automáticas en Fabric / NeoForge
+                  Automatic skins on Fabric / NeoForge
                 </span>
                 <span className="mt-0.5 block text-[11px] text-zinc-400">
-                  Aplica tu skin elegida del catálogo sin cuentas ni inicio de
-                  sesión.
+                  Applies your chosen catalog skin with no account or sign-in
+                  required.
                 </span>
               </div>
               <input
@@ -255,7 +255,7 @@ export function ProfileModal({
                 onClick={onClose}
                 className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/10 hover:text-white"
               >
-                Cancelar
+                Cancel
               </button>
               <button
                 type="submit"
@@ -263,7 +263,7 @@ export function ProfileModal({
                 className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:opacity-50"
               >
                 <Save className="h-3.5 w-3.5" />
-                {saving ? "Guardando..." : "Guardar"}
+                {saving ? "Saving..." : "Save"}
               </button>
             </div>
           </form>
@@ -275,7 +275,7 @@ export function ProfileModal({
                 type="text"
                 value={skinQuery}
                 onChange={(e) => setSkinQuery(e.target.value)}
-                placeholder="Buscar skins (ej. knight, anime, cyberpunk)..."
+                placeholder="Search skins (e.g. knight, anime, cyberpunk)..."
                 className="flex-1 bg-transparent text-xs text-white placeholder:text-zinc-500 focus:outline-none"
               />
               {skinQuery && (
@@ -320,11 +320,11 @@ export function ProfileModal({
             <div className="grid flex-1 grid-cols-3 gap-2.5 overflow-y-auto pr-1">
               {loadingCatalog ? (
                 <p className="col-span-3 py-10 text-center text-xs text-zinc-400">
-                  Cargando catálogo de skins...
+                  Loading skin catalog...
                 </p>
               ) : catalog.length === 0 ? (
                 <p className="col-span-3 py-10 text-center text-xs text-zinc-400">
-                  No se encontraron skins para "{skinQuery}".
+                  No skins found for "{skinQuery}".
                 </p>
               ) : (
                 catalog.map((item) => {
@@ -353,13 +353,13 @@ export function ProfileModal({
                       </span>
                       <span className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] text-emerald-300">
                         {applyingHash === item.textureHash ? (
-                          "Aplicando..."
+                          "Applying..."
                         ) : isActive ? (
                           <>
-                            <Check className="h-3 w-3" /> Activa
+                            <Check className="h-3 w-3" /> Active
                           </>
                         ) : (
-                          "Usar skin"
+                          "Use skin"
                         )}
                       </span>
                     </button>

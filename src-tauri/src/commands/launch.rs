@@ -44,7 +44,7 @@ pub async fn launch_instance(
         session_to_auth_profile(session)
     } else {
         return Err(LaikaError::Validation(
-            "Inicia sesión con Microsoft en tu perfil o activa el Modo Offline.".to_string(),
+            "Sign in with Microsoft in your profile or enable Offline Mode.".to_string(),
         ));
     };
 
@@ -66,7 +66,7 @@ pub async fn launch_instance(
         .await;
     }
 
-    emitter.emit("Preparando", "Obteniendo manifiesto de Mojang...", 0, 1);
+    emitter.emit("Preparing", "Fetching Mojang manifest...", 0, 1);
     let details = fetch_version_details(&state, &instance.mc_version).await?;
 
     let required_java = details
@@ -180,7 +180,7 @@ pub async fn launch_instance(
     };
 
     let args = build_launch_args(&arg_ctx);
-    emitter.emit("Lanzando", "Iniciando Minecraft...", 1, 1);
+    emitter.emit("Launching", "Starting Minecraft...", 1, 1);
 
     let pid = spawn_game_process(
         app.clone(),

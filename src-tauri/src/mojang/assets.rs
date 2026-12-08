@@ -36,7 +36,7 @@ pub async fn download_assets(
         sha512: None,
         label: format!("indexes/{}.json", asset_index.id),
     };
-    download_batch(&state.http, vec![index_task], "Índice de Assets", emitter).await?;
+    download_batch(&state.http, vec![index_task], "Asset Index", emitter).await?;
 
     let raw = tokio::fs::read_to_string(&index_path).await?;
     let parsed: AssetIndexFile = serde_json::from_str(&raw)?;

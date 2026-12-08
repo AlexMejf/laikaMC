@@ -39,7 +39,7 @@ export function InstanceCard({
             <h3 className="text-sm font-bold text-white">{instance.name}</h3>
             {isActive && (
               <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold uppercase text-zinc-950">
-                Activa
+                Active
               </span>
             )}
           </div>
@@ -47,13 +47,13 @@ export function InstanceCard({
             MC {instance.mcVersion} · {instance.loaderType.toUpperCase()}
             {instance.loaderVersion ? ` ${instance.loaderVersion}` : ""} ·{" "}
             {instance.loaderType === "horizon"
-              ? "Nativo Rust"
+              ? "Native Rust"
               : customRamEnabled
               ? `${defaultMaxRamMb}MB RAM`
-              : "RAM auto"}
+              : "Auto RAM"}
           </p>
           <p className="mt-1 text-xs text-zinc-400">
-            {instance.installedMods.length} mods/plugins instalados
+            {instance.installedMods.length} mods/plugins installed
           </p>
         </div>
 
@@ -65,7 +65,7 @@ export function InstanceCard({
             <button
               type="button"
               onClick={onSetActive}
-              title="Establecer como activa"
+              title="Set as active"
               className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
             >
               <Check className="h-3.5 w-3.5" />
@@ -74,7 +74,7 @@ export function InstanceCard({
           <button
             type="button"
             onClick={onExportCode}
-            title="Generar código CFG1"
+            title="Export CFG1 code"
             className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
           >
             <Share2 className="h-3.5 w-3.5" />
@@ -82,7 +82,7 @@ export function InstanceCard({
           <button
             type="button"
             onClick={onDelete}
-            title="Eliminar instancia"
+            title="Delete instance"
             className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-400 transition-colors hover:border-red-400/60 hover:bg-red-500/20 hover:text-red-300"
           >
             <Trash2 className="h-3.5 w-3.5" />

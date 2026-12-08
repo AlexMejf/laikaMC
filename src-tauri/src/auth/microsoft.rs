@@ -140,7 +140,7 @@ pub async fn login_microsoft_browser(
         let msg = parsed
             .error_description
             .or(parsed.error)
-            .unwrap_or_else(|| "Microsoft no devolvió el token de acceso".to_string());
+            .unwrap_or_else(|| "Microsoft did not return an access token".to_string());
         return Err(LaikaError::Other(msg));
     };
 
@@ -154,7 +154,7 @@ async fn wait_for_oauth_callback(
     let accept_result = tokio::time::timeout(Duration::from_secs(180), listener.accept())
         .await
         .map_err(|_| {
-            LaikaError::Other("Tiempo de espera agotado esperando la respuesta del navegador.".to_string())
+            LaikaError::Other("Timed out waiting for browser response.".to_string())
         })?;
 
     let (mut stream, _) = accept_result?;
@@ -185,7 +185,7 @@ async fn wait_for_oauth_callback(
         }
     }
 
-    let success_html = "<!doctype html><html><head><meta charset='utf-8'><title>LaikaMC</title><style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif}.card{padding:32px 40px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:#18181b;text-align:center}h1{margin:0 0 8px;color:#34d399;font-size:20px}p{margin:0;color:#a1a1aa;font-size:14px}</style></head><body><div class='card'><h1>¡Listo! Volviendo a LaikaMC</h1><p>Puedes cerrar esta pestaña del navegador.</p></div></body></html>";
+    let success_html = "<!doctype html><html><head><meta charset='utf-8'><title>LaikaMC</title><style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif}.card{padding:32px 40px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:#18181b;text-align:center}h1{margin:0 0 8px;color:#34d399;font-size:20px}p{margin:0;color:#a1a1aa;font-size:14px}</style></head><body><div class='card'><h1>All set! Returning to LaikaMC</h1><p>You can close this browser tab.</p></div></body></html>";
     let http_resp = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
         success_html.len(),
@@ -195,17 +195,17 @@ async fn wait_for_oauth_callback(
     let _ = stream.flush().await;
 
     if let Some(err) = error_param {
-        return Err(LaikaError::Other(format!("Inicio de sesión cancelado: {err}")));
+        return Err(LaikaError::Other(format!("Sign-in cancelled: {err}")));
     }
 
     if state_param.as_deref() != Some(expected_state) {
         return Err(LaikaError::Other(
-            "Error de verificación de seguridad (state inválido).".to_string(),
+            "Security verification failed (invalid state).".to_string(),
         ));
     }
 
     code.ok_or_else(|| {
-        LaikaError::Other("No se recibió el código de autorización de Microsoft.".to_string())
+        LaikaError::Other("Did not receive authorization code from Microsoft.".to_string())
     })
 }
 
@@ -217,7 +217,7 @@ fn open_system_browser(url: &str) -> LaikaResult<()> {
             .args(["url.dll,FileProtocolHandler", url])
             .creation_flags(0x08000000)
             .spawn()
-            .map_err(|e| LaikaError::Other(format!("No se pudo abrir el navegador: {e}")))?;
+            .map_err(|e| LaikaError::Other(format!("Could not open browser: {e}")))?;
         return Ok(());
     }
 
@@ -226,7 +226,7 @@ fn open_system_browser(url: &str) -> LaikaResult<()> {
         std::process::Command::new("open")
             .arg(url)
             .spawn()
-            .map_err(|e| LaikaError::Other(format!("No se pudo abrir el navegador: {e}")))?;
+            .map_err(|e| LaikaError::Other(format!("Could not open browser: {e}")))?;
         return Ok(());
     }
 
@@ -235,7 +235,7 @@ fn open_system_browser(url: &str) -> LaikaResult<()> {
         std::process::Command::new("xdg-open")
             .arg(url)
             .spawn()
-            .map_err(|e| LaikaError::Other(format!("No se pudo abrir el navegador: {e}")))?;
+            .map_err(|e| LaikaError::Other(format!("Could not open browser: {e}")))?;
         Ok(())
     }
 }
@@ -263,7 +263,7 @@ pub async fn ensure_valid_ms_profile(
     let parsed: TokenApiResponse = resp.json().await?;
     let ms_token = parsed.access_token.ok_or_else(|| {
         LaikaError::Other(
-            "La sesión de Microsoft expiró. Vuelve a iniciar sesión en tu perfil.".to_string(),
+            "Microsoft session expired. Please sign in again in your profile.".to_string(),
         )
     })?;
     let next_refresh = parsed
@@ -321,7 +321,7 @@ async fn exchange_ms_token_for_mc(
         .xui
         .first()
         .map(|x| x.uhs.clone())
-        .ok_or_else(|| LaikaError::Other("Xbox Live no devolvió user hash (uhs)".to_string()))?;
+        .ok_or_else(|| LaikaError::Other("Xbox Live did not return a user hash (uhs)".to_string()))?;
 
     let xsts_body = serde_json::json!({
         "Properties": {
@@ -340,10 +340,10 @@ async fn exchange_ms_token_for_mc(
             .ok()
             .and_then(|e| e.x_err);
         let msg = match err_code {
-            Some(2148916233) => "Esta cuenta Microsoft no tiene perfil de Xbox. Crea uno en xbox.com primero.",
-            Some(2148916235) => "Xbox Live no está disponible en tu país o región.",
-            Some(2148916238) => "Cuenta de menor de edad: requiere ser agregada a un grupo familiar en Microsoft.",
-            _ => "No se pudo autorizar con Xbox Live (XSTS).",
+            Some(2148916233) => "This Microsoft account does not have an Xbox profile. Create one at xbox.com first.",
+            Some(2148916235) => "Xbox Live is not available in your country or region.",
+            Some(2148916238) => "Child account: must be added to a Microsoft family group.",
+            _ => "Failed to authorize with Xbox Live (XSTS).",
         };
         return Err(LaikaError::Other(msg.to_string()));
     }
@@ -372,7 +372,7 @@ async fn exchange_ms_token_for_mc(
 
     if !profile_resp.status().is_success() {
         return Err(LaikaError::Other(
-            "Esta cuenta Microsoft no tiene una copia de Minecraft: Java Edition.".to_string(),
+            "This Microsoft account does not own Minecraft: Java Edition.".to_string(),
         ));
     }
 

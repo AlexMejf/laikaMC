@@ -7,10 +7,10 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof Home }> = [
-  { id: "home", label: "Inicio", icon: Home },
-  { id: "instances", label: "Instancias", icon: Boxes },
-  { id: "modrinth", label: "Explorar", icon: Compass },
-  { id: "settings", label: "Ajustes", icon: Settings },
+  { id: "home", label: "Home", icon: Home },
+  { id: "instances", label: "Instances", icon: Boxes },
+  { id: "modrinth", label: "Explore", icon: Compass },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
 
 export function Sidebar({ activeTab, onSelect }: SidebarProps) {

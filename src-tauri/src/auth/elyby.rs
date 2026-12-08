@@ -126,7 +126,7 @@ pub async fn ensure_authlib_injector(
     }
 
     if let Some(em) = emitter {
-        em.emit("Skins", "Descargando authlib-injector...", 0, 1);
+        em.emit("Skins", "Downloading authlib-injector...", 0, 1);
     }
 
     let meta: InjectorArtifact = state
@@ -160,7 +160,7 @@ pub async fn ensure_authlib_injector(
 
     tokio::fs::write(&dest, &bytes).await?;
     if let Some(em) = emitter {
-        em.emit("Skins", "authlib-injector listo", 1, 1);
+        em.emit("Skins", "authlib-injector ready", 1, 1);
     }
     Ok(dest)
 }

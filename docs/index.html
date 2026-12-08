@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LaikaMC — by AexStudio</title>
     <meta
       name="description"
-      content="LaikaMC by AexStudio: launcher minimalista y liviano (~14 MB) para Minecraft Java Edition y Rust Edition (Horizon), construido con Rust y Tauri v2."
+      content="LaikaMC by AexStudio: a minimalist, lightweight (~14 MB) launcher for Minecraft Java Edition and Rust Edition (Horizon), built with Rust and Tauri v2."
     />
     <link rel="icon" type="image/svg+xml" href="./laikaLogo.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,9 +30,9 @@
           <span class="studio-tag">AexStudio</span>
         </a>
         <nav class="nav-links">
-          <a href="#interfaz">Interfaz</a>
-          <a href="#motores">Motores</a>
-          <a href="#explorar">Explorar</a>
+          <a href="#interface">Interface</a>
+          <a href="#engines">Engines</a>
+          <a href="#explore">Explore</a>
           <a href="#cfg1">CFG1</a>
           <a href="https://github.com/AlexMejf/laikaMC" target="_blank" rel="noreferrer">GitHub</a>
         </nav>
@@ -40,12 +40,12 @@
       <div class="scroll-progress" aria-hidden="true"></div>
     </header>
 
-    <aside class="section-rail" aria-label="Secciones">
-      <a href="#hero" class="rail-dot active" title="Inicio"></a>
-      <a href="#interfaz" class="rail-dot" title="Interfaz"></a>
-      <a href="#motores" class="rail-dot" title="Motores"></a>
-      <a href="#explorar" class="rail-dot" title="Explorar y Skins"></a>
-      <a href="#cfg1" class="rail-dot" title="CFG1 y Descarga"></a>
+    <aside class="section-rail" aria-label="Sections">
+      <a href="#hero" class="rail-dot active" title="Home"></a>
+      <a href="#interface" class="rail-dot" title="Interface"></a>
+      <a href="#engines" class="rail-dot" title="Engines"></a>
+      <a href="#explore" class="rail-dot" title="Explore &amp; Skins"></a>
+      <a href="#cfg1" class="rail-dot" title="CFG1 &amp; Download"></a>
     </aside>
 
     <main>
@@ -53,15 +53,15 @@
       <section id="hero">
         <div class="container hero-wrap">
           <img src="./laikaLogo.svg" alt="LaikaMC Logo" class="hero-logo" />
-          <span class="pill hero-pill">AexStudio · Rust + Tauri v2 · Sin Chromium</span>
+          <span class="pill hero-pill">AexStudio · Rust + Tauri v2 · Zero Chromium</span>
           <h1 class="hero-title">
-            Minecraft sin lastre.<br />
-            <span>Nativo, veloz y modular.</span>
+            Minecraft without bloat.<br />
+            <span>Native, fast, and modular.</span>
           </h1>
           <p class="hero-desc">
-            <strong>LaikaMC</strong> unifica <strong>Vanilla, Fabric, NeoForge</strong> y
-            <strong>Rust Edition (Horizon)</strong> en un ejecutable de ~14 MB con descargas
-            directas verificadas desde los servidores oficiales.
+            <strong>LaikaMC</strong> unifies <strong>Vanilla, Fabric, NeoForge</strong>, and
+            <strong>Rust Edition (Horizon)</strong> into a single ~14 MB executable with verified
+            direct downloads from official servers.
           </p>
 
           <div class="cta-row">
@@ -71,7 +71,7 @@
               target="_blank"
               rel="noreferrer"
             >
-              Descargar para Windows
+              Download for Windows
             </a>
             <a
               class="btn-secondary hero-cta"
@@ -79,63 +79,63 @@
               target="_blank"
               rel="noreferrer"
             >
-              Explorar en GitHub
+              Explore on GitHub
             </a>
           </div>
 
           <div class="hero-metrics">
             <div class="glass hero-metric">
               <strong data-count="14" data-prefix="~" data-suffix=" MB">~14 MB</strong>
-              <span>Binario único release</span>
+              <span>Standalone release binary</span>
             </div>
             <div class="glass hero-metric">
               <strong data-count="0" data-suffix=" MB">0 MB</strong>
-              <span>Sin Chromium embebido</span>
+              <span>No bundled Chromium</span>
             </div>
             <div class="glass hero-metric">
-              <strong data-count="4" data-suffix=" Motores">4 Motores</strong>
+              <strong data-count="4" data-suffix=" Engines">4 Engines</strong>
               <span>Java &amp; Rust Edition</span>
             </div>
             <div class="glass hero-metric">
               <strong data-count="16" data-suffix="x">16x</strong>
-              <span>Descargas concurrentes</span>
+              <span>Concurrent downloads</span>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Section 2: 100dvh Frameless UI & Smart Runtime -->
-      <section id="interfaz" class="showcase-section">
+      <section id="interface" class="showcase-section">
         <div class="container split">
           <div>
-            <span class="eyebrow reveal-copy">01 / Diseño &amp; Experiencia</span>
-            <h2 class="reveal-copy">Interfaz glassmorphism sin bordes de Windows.</h2>
+            <span class="eyebrow reveal-copy">01 / Design &amp; Experience</span>
+            <h2 class="reveal-copy">Frameless glassmorphism interface.</h2>
             <p class="lead reveal-copy">
-              Pensado para abrir y jugar al instante. Sin barras pesadas, con bandeja del sistema
-              automática y gestión inteligente de Java y RAM.
+              Built to launch and play in seconds. No heavy window chrome, automatic system tray
+              hiding, and smart Java &amp; RAM detection.
             </p>
             <ul class="feature-list reveal-copy">
-              <li>Ventana fija sin marco con barra arrastrable y avatar circular de perfil.</li>
-              <li>Se oculta a la bandeja del sistema al lanzar Minecraft y regresa al cerrar el juego.</li>
-              <li>Detecta la RAM real de tu equipo y descarga el JRE correcto de Adoptium con SHA256.</li>
-              <li>Inicio de sesión oficial Microsoft (OAuth 2.0 + PKCE) con retorno automático.</li>
+              <li>Fixed frameless window with draggable header and circular player profile avatar.</li>
+              <li>Minimizes cleanly to the system tray on launch and restores automatically on exit.</li>
+              <li>Detects your physical system RAM and downloads the right Adoptium JRE with SHA256.</li>
+              <li>Official Microsoft Sign-In (OAuth 2.0 + PKCE) with automatic browser return.</li>
             </ul>
           </div>
           <div class="showcase-media reveal-media">
-            <img src="./images/showcase-home.jpg" alt="Pantalla de Inicio de LaikaMC" loading="lazy" />
+            <img src="./images/showcase-home.jpg" alt="LaikaMC Home Screen" loading="lazy" />
           </div>
         </div>
       </section>
 
       <!-- Section 3: 100dvh Multi-Engine Architecture -->
-      <section id="motores" class="showcase-section">
+      <section id="engines" class="showcase-section">
         <div class="container split reverse">
           <div>
-            <span class="eyebrow reveal-copy">02 / Arquitectura en Rust</span>
-            <h2 class="reveal-copy">Java Edition y Rust Edition en el mismo lugar.</h2>
+            <span class="eyebrow reveal-copy">02 / Rust Core Architecture</span>
+            <h2 class="reveal-copy">Java Edition and Rust Edition under one roof.</h2>
             <p class="lead reveal-copy">
-              Crea instancias completamente aisladas con un solo clic. Toda la verificación de
-              hashes, descompresión y parches corre de forma nativa en Rust.
+              Create fully isolated instances in one click. All hash verification, extraction, and
+              patching runs natively in Rust.
             </p>
             <div class="chip-row reveal-copy">
               <span class="chip">Vanilla</span>
@@ -144,35 +144,35 @@
               <span class="chip">Horizon (Rust 26.3)</span>
             </div>
             <ul class="feature-list reveal-copy">
-              <li>Instalación automática de parches de NeoForge sin asistentes externos.</li>
-              <li>Integración completa con Horizon: prepara recursos oficiales y lanza <code>horizon-client</code>.</li>
-              <li>Cero almacenamiento remoto propio: todo directo de fuentes oficiales con SHA1/SHA256.</li>
+              <li>Automatic headless NeoForge patching with zero external installers.</li>
+              <li>Full Horizon integration: prepares official resources and launches <code>horizon-client</code>.</li>
+              <li>Zero self-hosted files: everything comes straight from official sources with SHA1/SHA256.</li>
             </ul>
           </div>
           <div class="showcase-media reveal-media">
-            <img src="./images/showcase-engines.jpg" alt="Motores Vanilla, Fabric, NeoForge y Horizon" loading="lazy" />
+            <img src="./images/showcase-engines.jpg" alt="Vanilla, Fabric, NeoForge, and Horizon Engines" loading="lazy" />
           </div>
         </div>
       </section>
 
       <!-- Section 4: 100dvh Explorer, Shaders & Skins -->
-      <section id="explorar" class="showcase-section">
+      <section id="explore" class="showcase-section">
         <div class="container split">
           <div>
-            <span class="eyebrow reveal-copy">03 / Ecosistema &amp; Personalización</span>
-            <h2 class="reveal-copy">Mods, shaders y catálogo de skins en 1 clic.</h2>
+            <span class="eyebrow reveal-copy">03 / Ecosystem &amp; Customization</span>
+            <h2 class="reveal-copy">Mods, shaders, and skin catalog in 1 click.</h2>
             <p class="lead reveal-copy">
-              Búsqueda instantánea al escribir, resolución recursiva de dependencias y cambio
-              automático entre catálogo Java y catálogo nativo <code>.hmod</code> de Horizon.
+              Instant live search as you type, recursive dependency resolution, and automatic
+              switching between Java mods and Horizon's native <code>.hmod</code> catalog.
             </p>
             <ul class="feature-list reveal-copy">
-              <li>Al bajar un shader en Fabric o NeoForge, instala automáticamente Iris Shaders + Sodium.</li>
-              <li>Selector manual de versiones si deseas instalar un mod fuera de versión oficial.</li>
-              <li>Catálogo visual de skins sin inicio de sesión aplicado automáticamente a tus instancias.</li>
+              <li>Installing any shader on Fabric or NeoForge automatically installs Iris Shaders + Sodium.</li>
+              <li>Manual version picker fallback whenever a mod isn't tagged for your exact version.</li>
+              <li>Built-in searchable skin catalog with no account required, synced to all instances.</li>
             </ul>
           </div>
           <div class="showcase-media reveal-media">
-            <img src="./images/showcase-explorer.jpg" alt="Explorador de Mods y Catálogo de Skins en LaikaMC" loading="lazy" />
+            <img src="./images/showcase-explorer.jpg" alt="LaikaMC Content Explorer and Skin Catalog" loading="lazy" />
           </div>
         </div>
       </section>
@@ -182,21 +182,21 @@
         <div class="landscape-bg" aria-hidden="true"></div>
         <div class="container finale-wrap">
           <div class="glass cfg-card reveal-copy">
-            <span class="pill">04 / Compartir sin archivos</span>
+            <span class="pill">04 / Fileless Sharing</span>
             <h2 style="margin-top: 14px; font-size: clamp(1.9rem, 3.5vw, 2.8rem)">
-              Replica tu instancia con un código CFG1.
+              Replicate any instance with a CFG1 code.
             </h2>
             <p class="lead" style="max-width: 580px; margin: 12px auto 0">
-              Comprime versión de Minecraft, loader, RAM y mods en una cadena corta
-              (Deflate + Base64URL). Pégala en otro PC y LaikaMC reconstruye todo sin tocar
-              tus mundos.
+              Compresses your Minecraft version, loader, RAM, and mod list into a short string
+              (Deflate + Base64URL). Paste it on another PC and LaikaMC rebuilds everything without
+              touching your worlds.
             </p>
             <div class="cfg-code-row">
               <code id="cfg-sample" class="cfg-code">
                 CFG1_eJyrVkrLz1eyUkpKLFKqVkpU0lFQSsssSi2KLy5JLSrOz01V0lEqLU4tK...
               </code>
               <button id="copy-cfg-btn" type="button" class="btn-secondary">
-                Copiar ejemplo
+                Copy sample
               </button>
             </div>
             <div class="cta-row" style="margin-top: 26px">
@@ -206,7 +206,7 @@
                 target="_blank"
                 rel="noreferrer"
               >
-                Descargar LaikaMC
+                Download LaikaMC
               </a>
               <a
                 class="btn-secondary"
@@ -214,7 +214,7 @@
                 target="_blank"
                 rel="noreferrer"
               >
-                Código fuente en GitHub
+                Source Code on GitHub
               </a>
             </div>
           </div>
@@ -225,7 +225,7 @@
           <div class="mc-grass-edge" aria-hidden="true"></div>
           <div class="mc-footer-inner">
             <p>
-              Desarrollado por <strong>AexStudio</strong> ·
+              Crafted by <strong>AexStudio</strong> ·
               <a href="https://github.com/AlexMejf/laikaMC" target="_blank" rel="noreferrer">github.com/AlexMejf/laikaMC</a>
             </p>
             <p class="mc-footer-disclaimer">

@@ -155,11 +155,10 @@ export function Instances({
       <header className="flex items-center justify-between pb-1">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-white">
-            Instancias
+            Instances
           </h2>
           <p className="mt-1 text-sm text-zinc-300">
-            Crea perfiles aislados por versión y gestiona sus mods o códigos
-            CFG1.
+            Create isolated profiles per version and manage mods or CFG1 codes.
           </p>
         </div>
         <button
@@ -168,7 +167,7 @@ export function Instances({
           className="glass-panel flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white transition-all hover:border-emerald-400/60 hover:bg-white/10"
         >
           <Download className="h-4 w-4 text-emerald-400" />
-          Importar Código CFG1
+          Import CFG1 Code
         </button>
       </header>
 
@@ -184,14 +183,14 @@ export function Instances({
       >
         <div className="md:col-span-3">
           <label className="mb-1 block text-xs font-semibold text-zinc-300">
-            Nombre
+            Name
           </label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ej. Survival 1.21"
+            placeholder="e.g. Survival 1.21"
             className="w-full rounded-xl border border-white/15 bg-zinc-950/70 px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
           />
         </div>
@@ -199,7 +198,7 @@ export function Instances({
         <div className="md:col-span-3">
           <div className="mb-1 flex items-center justify-between">
             <label className="text-xs font-semibold text-zinc-300">
-              Versión MC
+              MC Version
             </label>
             {loaderType !== "horizon" && (
               <label className="flex items-center gap-1 text-[11px] text-zinc-400">
@@ -218,14 +217,14 @@ export function Instances({
               value="26.3"
               onChange={() => {}}
               disabled
-              options={[{ value: "26.3", label: "26.3", badge: "Fijada" }]}
+              options={[{ value: "26.3", label: "26.3", badge: "Pinned" }]}
             />
           ) : (
             <GlassSelect
               value={mcVersion}
               onChange={setMcVersion}
               searchable
-              placeholder="Versión..."
+              placeholder="Version..."
               options={filteredVersions.map((v) => ({
                 value: v.id,
                 label: v.id,
@@ -259,14 +258,14 @@ export function Instances({
 
         <div className="md:col-span-2">
           <label className="mb-1 block text-xs font-semibold text-zinc-300">
-            Versión Loader
+            Loader Version
           </label>
           {loaderType === "fabric" || loaderType === "neoforge" ? (
             <GlassSelect
               value={loaderVersion}
               onChange={setLoaderVersion}
               searchable
-              placeholder="Automática"
+              placeholder="Automatic"
               options={loaderVersions.map((ver) => ({
                 value: ver,
                 label: ver,
@@ -290,14 +289,14 @@ export function Instances({
             className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:opacity-40"
           >
             <Plus className="h-4 w-4" />
-            Crear
+            Create
           </button>
         </div>
 
         {loaderType === "horizon" && (
           <p className="text-xs text-emerald-300/90 md:col-span-12">
-            Rust Edition (Horizon) utiliza la versión oficial fijada MC 26.3 y
-            se ejecuta de forma nativa en Rust (sin necesidad de Java al jugar).
+            Rust Edition (Horizon) uses the pinned MC 26.3 release and runs
+            natively in Rust (no Java required to play).
           </p>
         )}
       </form>
@@ -305,11 +304,11 @@ export function Instances({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="space-y-2.5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Tus Instancias ({instances.length})
+            Your Instances ({instances.length})
           </h3>
           {instances.length === 0 ? (
             <p className="glass-subtle rounded-2xl p-6 text-center text-sm text-zinc-400">
-              Aún no hay instancias creadas.
+              No instances created yet.
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -333,12 +332,12 @@ export function Instances({
 
         <section className="space-y-2.5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Mods y Plugins{" "}
+            Mods & Plugins{" "}
             {selectedInstance ? `— ${selectedInstance.name}` : ""}
           </h3>
           {!selectedInstance || selectedInstance.installedMods.length === 0 ? (
             <p className="glass-subtle rounded-2xl p-6 text-center text-sm text-zinc-400">
-              No hay mods o plugins instalados en esta instancia.
+              No mods or plugins installed in this instance.
             </p>
           ) : (
             <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-2xl">
@@ -367,7 +366,7 @@ export function Instances({
                           : "border border-white/15 bg-white/5 text-zinc-400"
                       }`}
                     >
-                      {mod.enabled ? "Activo" : "Inactivo"}
+                      {mod.enabled ? "Enabled" : "Disabled"}
                     </button>
                     <button
                       type="button"

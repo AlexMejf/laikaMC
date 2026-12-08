@@ -6,7 +6,7 @@ pub fn validate_offline_username(username: &str) -> LaikaResult<()> {
     let trimmed = username.trim();
     if trimmed.len() < 3 || trimmed.len() > 16 {
         return Err(LaikaError::Validation(
-            "El nombre de usuario debe tener entre 3 y 16 caracteres".to_string(),
+            "Username must be between 3 and 16 characters".to_string(),
         ));
     }
     if !trimmed
@@ -14,7 +14,7 @@ pub fn validate_offline_username(username: &str) -> LaikaResult<()> {
         .all(|c| c.is_ascii_alphanumeric() || c == '_')
     {
         return Err(LaikaError::Validation(
-            "El nombre de usuario solo puede contener letras, números y guion bajo (_)".to_string(),
+            "Username can only contain letters, numbers, and underscores (_)".to_string(),
         ));
     }
     Ok(())

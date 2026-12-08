@@ -33,7 +33,7 @@ pub fn run() {
     let app_state = match AppState::initialize() {
         Ok(state) => state,
         Err(err) => {
-            eprintln!("Error fatal al inicializar LaikaMC: {err}");
+            eprintln!("Fatal error initializing LaikaMC: {err}");
             std::process::exit(1);
         }
     };
@@ -41,8 +41,8 @@ pub fn run() {
     if let Err(err) = tauri::Builder::default()
         .manage(app_state)
         .setup(|app| {
-            let show_item = MenuItem::with_id(app, "show", "Mostrar LaikaMC", true, None::<&str>)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Salir", true, None::<&str>)?;
+            let show_item = MenuItem::with_id(app, "show", "Show LaikaMC", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_item, &quit_item])?;
 
             let mut tray_builder = TrayIconBuilder::new()
@@ -101,7 +101,7 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
     {
-        eprintln!("Error al ejecutar LaikaMC: {err}");
+        eprintln!("Error running LaikaMC: {err}");
         std::process::exit(1);
     }
 }

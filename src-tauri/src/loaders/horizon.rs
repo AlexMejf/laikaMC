@@ -69,7 +69,7 @@ pub async fn launch_horizon_instance(
 
     emitter.emit(
         "Rust Edition",
-        &format!("Verificando archivos base de MC {}...", lock.minecraft.version),
+        &format!("Verifying MC {} base files...", lock.minecraft.version),
         0,
         4,
     );
@@ -125,7 +125,7 @@ pub async fn launch_horizon_instance(
         let java_home = java_bin
             .parent()
             .and_then(|p| p.parent())
-            .ok_or_else(|| LaikaError::Java("No se pudo determinar JAVA_HOME".to_string()))?;
+            .ok_or_else(|| LaikaError::Java("Could not determine JAVA_HOME".to_string()))?;
 
         run_horizon_prepare(
             &prepare_bin,
@@ -143,7 +143,7 @@ pub async fn launch_horizon_instance(
     let client_bin = horizon_root.join(binary_name("horizon-client"));
     if !client_bin.is_file() {
         return Err(LaikaError::Launch(format!(
-            "No se encontró horizon-client en {}",
+            "horizon-client not found at {}",
             client_bin.display()
         )));
     }
@@ -161,7 +161,7 @@ pub async fn launch_horizon_instance(
         auth.username.clone(),
     ];
 
-    emitter.emit("Lanzando", "Iniciando Minecraft Rust Edition...", 1, 1);
+    emitter.emit("Launching", "Starting Minecraft Rust Edition...", 1, 1);
 
     let pid = spawn_game_process(
         app.clone(),
@@ -194,14 +194,14 @@ async fn ensure_horizon_runtime(
     }
 
     let archive_name = platform_archive_name();
-    emitter.emit("Rust Edition", "Consultando versión oficial...", 0, 3);
+    emitter.emit("Rust Edition", "Checking official release...", 0, 3);
 
     let expected_sha256 = fetch_expected_sha256(state, archive_name).await.ok();
     let archive_url = format!("{HORIZON_NIGHTLY_BASE}/{archive_name}");
 
     emitter.emit(
         "Rust Edition",
-        &format!("Descargando {archive_name}..."),
+        &format!("Downloading {archive_name}..."),
         1,
         3,
     );
@@ -228,7 +228,7 @@ async fn ensure_horizon_runtime(
         }
     }
 
-    emitter.emit("Rust Edition", "Extrayendo binarios de Horizon...", 2, 3);
+    emitter.emit("Rust Edition", "Extracting Horizon binaries...", 2, 3);
     tokio::fs::create_dir_all(&base).await?;
     let zip_path = base.join(archive_name);
     tokio::fs::write(&zip_path, &bytes).await?;
@@ -240,13 +240,13 @@ async fn ensure_horizon_runtime(
         .map_err(|e| LaikaError::Launch(e.to_string()))??;
 
     let _ = tokio::fs::remove_file(&zip_path).await;
-    emitter.emit("Rust Edition", "Horizon descargado", 3, 3);
+    emitter.emit("Rust Edition", "Horizon downloaded", 3, 3);
 
     if client_bin.is_file() {
         Ok(extracted_root)
     } else {
         Err(LaikaError::Launch(
-            "No se encontró horizon-client tras extraer el paquete".to_string(),
+            "horizon-client not found after extracting archive".to_string(),
         ))
     }
 }
@@ -313,7 +313,7 @@ async fn run_horizon_prepare(
 ) -> LaikaResult<()> {
     emitter.emit(
         "Rust Edition",
-        "Preparando texturas y sonidos desde Mojang (solo la primera vez)...",
+        "Preparing textures and sounds from Mojang (first launch only)...",
         1,
         2,
     );
@@ -339,7 +339,7 @@ async fn run_horizon_prepare(
     }
 
     let output = cmd.output().await.map_err(|e| {
-        LaikaError::Launch(format!("No se pudo ejecutar horizon-prepare: {e}"))
+        LaikaError::Launch(format!("Could not run horizon-prepare: {e}"))
     })?;
 
     if !output.status.success() {
@@ -351,11 +351,11 @@ async fn run_horizon_prepare(
             stderr.lines().rev().take(6).collect::<Vec<_>>().join(" | ")
         };
         return Err(LaikaError::Launch(format!(
-            "Error al preparar recursos de Rust Edition: {detail}"
+            "Failed to prepare Rust Edition resources: {detail}"
         )));
     }
 
-    emitter.emit("Rust Edition", "Recursos preparados", 2, 2);
+    emitter.emit("Rust Edition", "Resources ready", 2, 2);
     Ok(())
 }
 

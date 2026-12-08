@@ -200,7 +200,7 @@ pub async fn ensure_client_jar(
         label: format!("{}.jar", details.id),
     };
 
-    crate::mojang::downloader::download_batch(&state.http, vec![task], "Cliente", emitter).await?;
+    crate::mojang::downloader::download_batch(&state.http, vec![task], "Client", emitter).await?;
     Ok(jar_path)
 }
 
@@ -211,7 +211,7 @@ pub async fn ensure_server_jar(
 ) -> LaikaResult<PathBuf> {
     let server = details.downloads.server.as_ref().ok_or_else(|| {
         LaikaError::VersionNotFound(format!(
-            "La versión {} no incluye server.jar en el manifiesto",
+            "Version {} does not include server.jar in manifest",
             details.id
         ))
     })?;
@@ -225,7 +225,7 @@ pub async fn ensure_server_jar(
         label: format!("{}/server.jar", details.id),
     };
 
-    crate::mojang::downloader::download_batch(&state.http, vec![task], "Servidor base", emitter)
+    crate::mojang::downloader::download_batch(&state.http, vec![task], "Base Server", emitter)
         .await?;
     Ok(jar_path)
 }

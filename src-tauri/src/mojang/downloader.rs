@@ -99,7 +99,7 @@ pub async fn download_single(client: &reqwest::Client, task: &DownloadTask) -> L
     }
 
     Err(last_err.unwrap_or_else(|| {
-        LaikaError::Other(format!("Fallo al descargar {}", task.label))
+        LaikaError::Other(format!("Failed to download {}", task.label))
     }))
 }
 
@@ -167,7 +167,7 @@ pub async fn download_batch(
     }
 
     if let Some(em) = emitter {
-        em.emit(stage, "Iniciando...", 0, total);
+        em.emit(stage, "Starting...", 0, total);
     }
 
     let semaphore = Arc::new(Semaphore::new(DEFAULT_CONCURRENCY));

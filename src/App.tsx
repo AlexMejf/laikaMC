@@ -65,7 +65,7 @@ export function App() {
         setProgress(null);
         setLogs((prev) => [
           ...prev.slice(-399),
-          `[sistema] Proceso finalizado (código: ${ev.code ?? "desconocido"})`,
+          `[system] Process exited (code: ${ev.code ?? "unknown"})`,
         ]);
       }),
     ];
@@ -95,10 +95,10 @@ export function App() {
     if (!activeInstance) return;
     setLaunchError(null);
     setLaunchState("starting");
-    setLogs([`[sistema] Lanzando ${activeInstance.name}...`]);
+    setLogs([`[system] Launching ${activeInstance.name}...`]);
     try {
       const pid = await tauriApi.launchInstance(activeInstance.id);
-      setLogs((prev) => [...prev, `[sistema] Minecraft iniciado (PID ${pid})`]);
+      setLogs((prev) => [...prev, `[system] Minecraft started (PID ${pid})`]);
       setProgress(null);
       setLaunchState("running");
     } catch (err) {

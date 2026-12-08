@@ -206,7 +206,7 @@
       try {
         await navigator.clipboard.writeText(cfgSample.textContent.trim());
         const prev = copyBtn.textContent;
-        copyBtn.textContent = "Copiado ✓";
+        copyBtn.textContent = "Copied ✓";
         setTimeout(() => {
           copyBtn.textContent = prev;
         }, 1800);

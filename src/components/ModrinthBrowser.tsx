@@ -97,7 +97,7 @@ export function ModrinthBrowser({
 
   const handleInstall = async (hit: ModrinthSearchHit) => {
     if (!activeInstance) {
-      setError("Crea o selecciona una instancia activa primero.");
+      setError("Create or select an active instance first.");
       return;
     }
     setInstallingId(hit.project_id);
@@ -109,7 +109,7 @@ export function ModrinthBrowser({
         hit.project_id
       );
       setStatusMsg(
-        `Instalado ${hit.title} (${installed.length} archivo(s) incluyendo dependencias).`
+        `Installed ${hit.title} (${installed.length} file(s) including dependencies).`
       );
       onModInstalled();
     } catch {
@@ -138,7 +138,7 @@ export function ModrinthBrowser({
         versionId
       );
       setStatusMsg(
-        `Instalado ${pickerProject.title} (${installed.length} archivo(s)).`
+        `Installed ${pickerProject.title} (${installed.length} file(s)).`
       );
       setPickerProject(null);
       setPickerVersions([]);
@@ -172,7 +172,7 @@ export function ModrinthBrowser({
 
         {isHorizon ? (
           <span className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 font-mono text-[11px] font-semibold text-emerald-300">
-            Catálogo Rust Edition (26.3)
+            Rust Edition Catalog (26.3)
           </span>
         ) : (
           <button
@@ -184,7 +184,7 @@ export function ModrinthBrowser({
                 : "glass-subtle text-zinc-300 hover:bg-white/10"
             }`}
           >
-            {onlyCompatible ? "Solo compatibles" : "Todas las versiones"}
+            {onlyCompatible ? "Compatible only" : "All versions"}
           </button>
         )}
       </div>
@@ -195,7 +195,7 @@ export function ModrinthBrowser({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar mods, plugins, shaders o resourcepacks..."
+          placeholder="Search mods, plugins, shaders, or resourcepacks..."
           className="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-400 focus:outline-none"
         />
         {query && (
@@ -203,7 +203,7 @@ export function ModrinthBrowser({
             type="button"
             onClick={() => setQuery("")}
             className="rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
-            title="Limpiar búsqueda"
+            title="Clear search"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -223,7 +223,7 @@ export function ModrinthBrowser({
 
       {loading ? (
         <p className="py-8 text-center text-sm text-zinc-300">
-          Buscando contenido...
+          Searching content...
         </p>
       ) : (
         <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-2xl">
@@ -254,7 +254,7 @@ export function ModrinthBrowser({
                         {hit.title}
                       </h3>
                       <span className="text-xs text-zinc-400">
-                        por {hit.author}
+                        by {hit.author}
                       </span>
                     </div>
                     <p className="mt-0.5 truncate text-xs text-zinc-300">
@@ -275,10 +275,10 @@ export function ModrinthBrowser({
                 >
                   <Download className="h-3.5 w-3.5" />
                   {installingId === hit.project_id
-                    ? "Instalando..."
+                    ? "Installing..."
                     : isInstalled
-                    ? "Reinstalar"
-                    : "Instalar"}
+                    ? "Reinstall"
+                    : "Install"}
                 </button>
               </div>
             );

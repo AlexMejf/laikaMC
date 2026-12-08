@@ -3,44 +3,44 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum LaikaError {
-    #[error("Error de red: {0}")]
+    #[error("Network error: {0}")]
     Network(#[from] reqwest::Error),
 
-    #[error("Error de E/S en disco: {0}")]
+    #[error("Disk I/O error: {0}")]
     Io(#[from] std::io::Error),
 
-    #[error("Error de serialización JSON: {0}")]
+    #[error("JSON error: {0}")]
     Json(#[from] serde_json::Error),
 
-    #[error("Error al descomprimir archivo ZIP: {0}")]
+    #[error("ZIP extraction error: {0}")]
     Zip(#[from] zip::result::ZipError),
 
-    #[error("Verificación de hash fallida para {file}: esperado {expected}, obtenido {actual}")]
+    #[error("Hash verification failed for {file}: expected {expected}, got {actual}")]
     HashMismatch {
         file: String,
         expected: String,
         actual: String,
     },
 
-    #[error("Versión no encontrada: {0}")]
+    #[error("Version not found: {0}")]
     VersionNotFound(String),
 
-    #[error("Instancia no encontrada: {0}")]
+    #[error("Instance not found: {0}")]
     InstanceNotFound(String),
 
-    #[error("Validación fallida: {0}")]
+    #[error("Validation failed: {0}")]
     Validation(String),
 
-    #[error("Error de Java: {0}")]
+    #[error("Java error: {0}")]
     Java(String),
 
-    #[error("Error de lanzamiento: {0}")]
+    #[error("Launch error: {0}")]
     Launch(String),
 
-    #[error("Error de contenido: {0}")]
+    #[error("Content error: {0}")]
     Modrinth(String),
 
-    #[error("Error de código de configuración: {0}")]
+    #[error("Config code error: {0}")]
     ConfigCode(String),
 
     #[error("{0}")]
