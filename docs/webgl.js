@@ -1,215 +1,198 @@
 (() => {
   const canvas = document.getElementById("webgl-canvas");
-  if (!canvas || typeof THREE === "undefined") return;
+  if (!canvas) return;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const gl =
+    canvas.getContext("webgl", { antialias: true, alpha: false }) ||
+    canvas.getContext("experimental-webgl");
+  if (!gl) return;
 
-  const scene = new THREE.Scene();
-  const fogColor = new THREE.Color(0x0b1520);
-  scene.background = fogColor;
-  scene.fog = new THREE.FogExp2(0x0b1520, 0.036);
-
-  const camera = new THREE.PerspectiveCamera(
-    54,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    120
-  );
-
-  // Crisp 16x16 Minecraft-style procedural pixel textures
-  function makePixelTex(drawFn) {
-    const c = document.createElement("canvas");
-    c.width = 16;
-    c.height = 16;
-    const ctx = c.getContext("2d");
-    drawFn(ctx);
-    const tex = new THREE.CanvasTexture(c);
-    tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
-    return tex;
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error("WebGL shader error:", gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
   }
 
-  function fillNoise(ctx, palette, seed) {
-    let s = seed;
-    const rnd = () => {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-    };
-    for (let y = 0; y < 16; y++) {
-      for (let x = 0; x < 16; x++) {
-        ctx.fillStyle = palette[Math.floor(rnd() * palette.length)];
-        ctx.fillRect(x, y, 1, 1);
+  function link(vSrc, fSrc) {
+    const vs = compile(gl.VERTEX_SHADER, vSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fSrc);
+    if (!vs || !fs) return null;
+    const p = gl.createProgram();
+    gl.attachShader(p, vs);
+    gl.attachShader(p, fs);
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.error("WebGL link error:", gl.getProgramInfoLog(p));
+      return null;
+    }
+    return p;
+  }
+
+  // Pass 1: Smooth obsidian + emerald/teal FBM aurora nebula
+  const bgProg = link(
+    `precision highp float;
+    attribute vec2 a_pos;
+    void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`,
+    `precision highp float;
+    uniform vec2 u_res;
+    uniform float u_time;
+    uniform vec2 u_mouse;
+    uniform float u_scroll;
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+      for (int i = 0; i < 4; i++) {
+        v += a * noise(p);
+        p = rot * p * 2.02;
+        a *= 0.5;
       }
+      return v;
     }
+
+    void main() {
+      vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+      vec2 m = (u_mouse - 0.5) * 0.45;
+      float t = u_time * 0.14;
+      float sc = u_scroll * 1.4;
+
+      vec2 q = vec2(
+        fbm(p * 1.6 + vec2(t, -sc * 0.35)),
+        fbm(p * 1.6 + vec2(-t * 0.8, sc * 0.25) + vec2(3.2, 1.4))
+      );
+      float n = fbm(p * 1.8 + q * 1.4 - m);
+
+      vec3 obsidian = vec3(0.024, 0.028, 0.042);
+      vec3 emerald = vec3(0.05, 0.62, 0.45);
+      vec3 teal = vec3(0.08, 0.52, 0.66);
+      vec3 glow = mix(emerald, teal, clamp(u_scroll, 0.0, 1.0));
+
+      vec3 col = obsidian + glow * smoothstep(0.32, 0.82, n) * 0.27;
+      col += glow * exp(-length(p - m * 1.2) * 2.5) * 0.16;
+      col *= mix(0.45, 1.0, smoothstep(1.38, 0.24, length(p)));
+
+      gl_FragColor = vec4(col, 1.0);
+    }`
+  );
+
+  // Pass 2: Soft circular glowing orbital particles reacting to scroll & cursor
+  const partProg = link(
+    `precision highp float;
+    attribute vec4 a_seed;
+    uniform float u_time;
+    uniform float u_scroll;
+    uniform vec2 u_mouse;
+    uniform float u_dpr;
+    varying float v_alpha;
+    varying float v_mix;
+
+    void main() {
+      float x = a_seed.x + sin(u_time * (0.25 + a_seed.z * 0.4) + a_seed.w) * 0.06;
+      float y = fract(a_seed.y + u_time * (0.015 + a_seed.z * 0.028) + u_scroll * (0.45 + a_seed.z * 0.9));
+      vec2 pos = vec2(x, y) * 2.0 - 1.0;
+
+      vec2 m = u_mouse * 2.0 - 1.0;
+      vec2 diff = pos - m;
+      float dist = length(diff);
+      pos += normalize(diff + 0.0001) * exp(-dist * 3.5) * 0.045;
+
+      gl_Position = vec4(pos, 0.0, 1.0);
+      gl_PointSize = (2.4 + a_seed.z * 5.2) * u_dpr;
+      float twinkle = 0.55 + 0.45 * sin(u_time * (1.2 + a_seed.z * 2.4) + a_seed.w);
+      v_alpha = (0.25 + a_seed.z * 0.55) * twinkle;
+      v_mix = fract(a_seed.w * 0.37);
+    }`,
+    `precision highp float;
+    varying float v_alpha;
+    varying float v_mix;
+
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      if (d > 0.5) discard;
+      float soft = smoothstep(0.5, 0.0, d);
+      float glow = soft * soft;
+      vec3 col = mix(vec3(0.22, 0.94, 0.68), vec3(0.32, 0.85, 0.98), v_mix);
+      gl_FragColor = vec4(col, glow * v_alpha);
+    }`
+  );
+
+  if (!bgProg || !partProg) return;
+
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+    gl.STATIC_DRAW
+  );
+
+  const PARTICLE_COUNT = 160;
+  const seeds = new Float32Array(PARTICLE_COUNT * 4);
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    seeds[i * 4 + 0] = Math.random();
+    seeds[i * 4 + 1] = Math.random();
+    seeds[i * 4 + 2] = Math.random();
+    seeds[i * 4 + 3] = Math.random() * 6.28318;
   }
+  const partBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
 
-  const grassTopTex = makePixelTex((ctx) =>
-    fillNoise(ctx, ["#3f9b42", "#4cb04c", "#358839", "#59be56"], 11)
-  );
-  const dirtTex = makePixelTex((ctx) =>
-    fillNoise(ctx, ["#6b482f", "#5b3b25", "#7a5337", "#4d321f"], 23)
-  );
-  const grassSideTex = makePixelTex((ctx) => {
-    fillNoise(ctx, ["#6b482f", "#5b3b25", "#7a5337", "#4d321f"], 37);
-    for (let x = 0; x < 16; x++) {
-      const h = 3 + ((x * 7) % 3);
-      for (let y = 0; y < h; y++) {
-        ctx.fillStyle = y === 0 ? "#59be56" : y === h - 1 ? "#2f7c33" : "#44a446";
-        ctx.fillRect(x, y, 1, 1);
-      }
-    }
-  });
-  const stoneTex = makePixelTex((ctx) =>
-    fillNoise(ctx, ["#6d737a", "#5d636a", "#7c838a", "#50565d"], 53)
-  );
-  const woodTex = makePixelTex((ctx) => {
-    for (let x = 0; x < 16; x++) {
-      const col = x % 3 === 0 ? "#4a331d" : x % 2 === 0 ? "#5e4226" : "#6c4d2d";
-      ctx.fillStyle = col;
-      ctx.fillRect(x, 0, 1, 16);
-    }
-  });
-  const leavesTex = makePixelTex((ctx) =>
-    fillNoise(ctx, ["#276c2d", "#328338", "#1f5a25", "#3f9944"], 71)
-  );
-  const waterTex = makePixelTex((ctx) =>
-    fillNoise(ctx, ["#1d6f96", "#2380ab", "#186185", "#2d92bd"], 97)
-  );
+  const bgLoc = {
+    pos: gl.getAttribLocation(bgProg, "a_pos"),
+    res: gl.getUniformLocation(bgProg, "u_res"),
+    time: gl.getUniformLocation(bgProg, "u_time"),
+    mouse: gl.getUniformLocation(bgProg, "u_mouse"),
+    scroll: gl.getUniformLocation(bgProg, "u_scroll"),
+  };
 
-  // Materials
-  const grassMats = [
-    new THREE.MeshLambertMaterial({ map: grassSideTex }),
-    new THREE.MeshLambertMaterial({ map: grassSideTex }),
-    new THREE.MeshLambertMaterial({ map: grassTopTex }),
-    new THREE.MeshLambertMaterial({ map: dirtTex }),
-    new THREE.MeshLambertMaterial({ map: grassSideTex }),
-    new THREE.MeshLambertMaterial({ map: grassSideTex }),
-  ];
-  const stoneMat = new THREE.MeshLambertMaterial({ map: stoneTex });
-  const woodMat = new THREE.MeshLambertMaterial({ map: woodTex });
-  const leavesMat = new THREE.MeshLambertMaterial({ map: leavesTex });
-  const waterMat = new THREE.MeshPhongMaterial({
-    map: waterTex,
-    transparent: true,
-    opacity: 0.78,
-    shininess: 85,
-    specular: new THREE.Color(0x6ee7b7),
-  });
-  const cloudMat = new THREE.MeshBasicMaterial({
-    color: 0xd9f5ec,
-    transparent: true,
-    opacity: 0.14,
-  });
+  const partLoc = {
+    seed: gl.getAttribLocation(partProg, "a_seed"),
+    time: gl.getUniformLocation(partProg, "u_time"),
+    scroll: gl.getUniformLocation(partProg, "u_scroll"),
+    mouse: gl.getUniformLocation(partProg, "u_mouse"),
+    dpr: gl.getUniformLocation(partProg, "u_dpr"),
+  };
 
-  // Lights
-  const hemiLight = new THREE.HemisphereLight(0x8ae8cf, 0x16202a, 0.85);
-  scene.add(hemiLight);
-
-  const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.15);
-  sunLight.position.set(18, 28, 12);
-  scene.add(sunLight);
-
-  // Blocky Minecraft Sun
-  const sunMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 3.2, 0.4),
-    new THREE.MeshBasicMaterial({ color: 0xfef08a })
-  );
-  scene.add(sunMesh);
-
-  // Build procedural voxel landscape
-  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  const grassPos = [];
-  const stonePos = [];
-  const woodPos = [];
-  const leafPos = [];
-  const waterPos = [];
-
-  function heightAt(x, z) {
-    const h =
-      Math.sin(x * 0.14) * Math.cos(z * 0.12) * 3.2 +
-      Math.sin((x + z) * 0.08) * 2.1 +
-      Math.cos(x * 0.25 - z * 0.19) * 1.1;
-    return Math.round(h);
-  }
-
-  const WATER_Y = -1;
-  for (let x = -22; x <= 22; x++) {
-    for (let z = -34; z <= 14; z++) {
-      const y = heightAt(x, z);
-      if (y <= WATER_Y) {
-        stonePos.push([x, y, z]);
-        waterPos.push([x, WATER_Y, z]);
-      } else if (y >= 4) {
-        stonePos.push([x, y, z]);
-        stonePos.push([x, y - 1, z]);
-      } else {
-        grassPos.push([x, y, z]);
-        stonePos.push([x, y - 1, z]);
-        // Deterministic blocky oak trees
-        const hash = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
-        if (hash > 0.962 && Math.abs(x) > 3 && y >= 0 && y <= 2) {
-          for (let ty = 1; ty <= 3; ty++) woodPos.push([x, y + ty, z]);
-          for (let lx = -1; lx <= 1; lx++) {
-            for (let lz = -1; lz <= 1; lz++) {
-              leafPos.push([x + lx, y + 4, z + lz]);
-              if (Math.abs(lx) + Math.abs(lz) <= 1) {
-                leafPos.push([x + lx, y + 5, z + lz]);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  function addInstanced(positions, mat) {
-    if (!positions.length) return null;
-    const mesh = new THREE.InstancedMesh(boxGeo, mat, positions.length);
-    const dummy = new THREE.Object3D();
-    positions.forEach(([x, y, z], i) => {
-      dummy.position.set(x, y, z);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    scene.add(mesh);
-    return mesh;
-  }
-
-  addInstanced(grassPos, grassMats);
-  addInstanced(stonePos, stoneMat);
-  addInstanced(woodPos, woodMat);
-  addInstanced(leafPos, leavesMat);
-  addInstanced(waterPos, waterMat);
-
-  // Drifting blocky clouds
-  const clouds = [];
-  for (let i = 0; i < 10; i++) {
-    const c = new THREE.Mesh(
-      new THREE.BoxGeometry(5 + (i % 3) * 2.5, 0.7, 3 + (i % 2) * 2),
-      cloudMat
-    );
-    c.position.set(-28 + i * 6.5, 11 + (i % 3) * 1.4, -22 + (i % 4) * 6);
-    scene.add(c);
-    clouds.push(c);
-  }
-
+  let dpr = 1;
   let targetMouse = [0.5, 0.5];
   let smoothMouse = [0.5, 0.5];
   let targetScroll = 0;
   let smoothScroll = 0;
 
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  window.addEventListener("resize", resize);
   window.addEventListener("pointermove", (e) => {
     targetMouse = [
       e.clientX / window.innerWidth,
-      e.clientY / window.innerHeight,
+      1.0 - e.clientY / window.innerHeight,
     ];
   });
   window.addEventListener(
@@ -224,47 +207,40 @@
     { passive: true }
   );
 
-  const daySky = new THREE.Color(0x0c1e2e);
-  const sunsetSky = new THREE.Color(0x141728);
-  const nightSky = new THREE.Color(0x06080f);
-  const currentSky = new THREE.Color();
-
+  resize();
   const start = performance.now();
-  function animate(now) {
+
+  function render(now) {
     const t = (now - start) * 0.001;
     smoothMouse[0] += (targetMouse[0] - smoothMouse[0]) * 0.05;
     smoothMouse[1] += (targetMouse[1] - smoothMouse[1]) * 0.05;
-    smoothScroll += (targetScroll - smoothScroll) * 0.06;
+    smoothScroll += (targetScroll - smoothScroll) * 0.07;
 
-    // Smooth camera flythrough driven by scroll + subtle mouse look
-    const camZ = 11.5 - smoothScroll * 20.0;
-    const camY = 5.4 + Math.sin(smoothScroll * Math.PI) * 1.6 - (smoothMouse[1] - 0.5) * 1.0;
-    const camX = Math.sin(smoothScroll * Math.PI * 1.2) * 3.8 + (smoothMouse[0] - 0.5) * 2.4;
-    camera.position.set(camX, camY, camZ);
-    camera.lookAt(camX * 0.45, 0.6, camZ - 14.0);
+    gl.disable(gl.BLEND);
+    gl.useProgram(bgProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(bgLoc.pos);
+    gl.vertexAttribPointer(bgLoc.pos, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(bgLoc.res, canvas.width, canvas.height);
+    gl.uniform1f(bgLoc.time, t);
+    gl.uniform2f(bgLoc.mouse, smoothMouse[0], smoothMouse[1]);
+    gl.uniform1f(bgLoc.scroll, smoothScroll);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    // Day -> twilight -> night shader transition on scroll
-    if (smoothScroll < 0.5) {
-      currentSky.copy(daySky).lerp(sunsetSky, smoothScroll * 2.0);
-    } else {
-      currentSky.copy(sunsetSky).lerp(nightSky, (smoothScroll - 0.5) * 2.0);
-    }
-    scene.background = currentSky;
-    scene.fog.color.copy(currentSky);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.useProgram(partProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
+    gl.enableVertexAttribArray(partLoc.seed);
+    gl.vertexAttribPointer(partLoc.seed, 4, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(partLoc.time, t);
+    gl.uniform1f(partLoc.scroll, smoothScroll);
+    gl.uniform2f(partLoc.mouse, smoothMouse[0], smoothMouse[1]);
+    gl.uniform1f(partLoc.dpr, dpr);
+    gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
 
-    const sunAngle = 0.75 - smoothScroll * 0.9;
-    sunLight.position.set(16, Math.max(4, Math.sin(sunAngle) * 26), camZ - 18);
-    sunLight.intensity = 1.25 - smoothScroll * 0.55;
-    sunMesh.position.set(12, 13 - smoothScroll * 10, camZ - 42);
-
-    for (const c of clouds) {
-      c.position.x += 0.008;
-      if (c.position.x > 30) c.position.x = -30;
-    }
-
-    renderer.render(scene, camera);
-    requestAnimationFrame(animate);
+    requestAnimationFrame(render);
   }
 
-  requestAnimationFrame(animate);
+  requestAnimationFrame(render);
 })();
