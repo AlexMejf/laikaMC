@@ -26,7 +26,11 @@
     .from(".hero-logo", { y: 28, opacity: 0, scale: 0.86, duration: 0.75 })
     .from(".hero-title", { y: 34, opacity: 0, duration: 0.75 }, "-=0.35")
     .from(".hero-desc", { y: 22, opacity: 0, duration: 0.55 }, "-=0.4")
-    .from(".hero-cta", { y: 18, opacity: 0, stagger: 0.1, duration: 0.5 }, "-=0.35")
+    .from(
+      ".hero-cta",
+      { y: 18, opacity: 0, stagger: 0.1, duration: 0.5, clearProps: "transform" },
+      "-=0.35"
+    )
     .from(
       ".hero-metric",
       { y: 20, opacity: 0, scale: 0.94, stagger: 0.08, duration: 0.5 },
@@ -148,23 +152,19 @@
     }
   });
 
-  // Magnetic hover for primary CTA buttons
-  document.querySelectorAll(".btn-primary").forEach((btn) => {
-    const moveX = gsap.quickTo(btn, "x", { duration: 0.25, ease: "power2.out" });
-    const moveY = gsap.quickTo(btn, "y", { duration: 0.25, ease: "power2.out" });
-    btn.addEventListener("pointermove", (e) => {
-      const r = btn.getBoundingClientRect();
-      moveX(((e.clientX - r.left) / r.width - 0.5) * 10);
-      moveY(((e.clientY - r.top) / r.height - 0.5) * 8);
-    });
-    btn.addEventListener("pointerleave", () => {
-      moveX(0);
-      moveY(0);
-    });
-  });
+  // Floating navbar scrolled state
+  const topbar = document.getElementById("topbar");
+  if (topbar) {
+    const syncTopbar = () => {
+      topbar.classList.toggle("scrolled", window.scrollY > 24);
+    };
+    syncTopbar();
+    window.addEventListener("scroll", syncTopbar, { passive: true });
+  }
 
-  // Active dot indicator for each 100dvh section
+  // Active dot & navbar link indicator for each 100dvh section
   const dots = Array.from(document.querySelectorAll(".rail-dot"));
+  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
   const sections = Array.from(document.querySelectorAll("main > section"));
 
   sections.forEach((sec, idx) => {
@@ -172,14 +172,17 @@
       trigger: sec,
       start: "top center",
       end: "bottom center",
-      onEnter: () => setActiveDot(idx),
-      onEnterBack: () => setActiveDot(idx),
+      onEnter: () => setActiveSection(idx, sec.id),
+      onEnterBack: () => setActiveSection(idx, sec.id),
     });
   });
 
-  function setActiveDot(activeIdx) {
+  function setActiveSection(activeIdx, sectionId) {
     dots.forEach((dot, i) => {
       dot.classList.toggle("active", i === activeIdx);
+    });
+    navLinks.forEach((link) => {
+      link.classList.toggle("active", link.dataset.section === sectionId);
     });
   }
 
