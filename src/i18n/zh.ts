@@ -29,6 +29,7 @@ export const ZH_MESSAGES: Record<string, string> = {
   "home.noServers": "保存服务器 IP，一键直接进入游戏。",
   "instances.title": "实例管理",
   "instances.subtitle": "按版本创建独立配置，管理模组与 CFG1 分享码。",
+  "instances.import": "导入",
   "instances.importCfg": "导入 CFG1 代码",
   "instances.importMrpack": "导入 .mrpack",
   "instances.importing": "导入中...",

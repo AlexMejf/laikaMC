@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, PackagePlus, Plus } from "lucide-react";
+import { ChevronDown, Download, PackagePlus, Plus } from "lucide-react";
 import { ConfigCodeModal } from "../components/ConfigCodeModal";
 import { CreateInstanceWizardModal } from "../components/CreateInstanceWizardModal";
 import { EditInstanceModal } from "../components/EditInstanceModal";
@@ -34,10 +34,25 @@ export function Instances({
   const [modalMode, setModalMode] = useState<"export" | "import" | null>(null);
   const [editingInstance, setEditingInstance] = useState<InstanceConfig | null>(null);
   const [importingPack, setImportingPack] = useState(false);
+  const [importMenuOpen, setImportMenuOpen] = useState(false);
   const [exportedCode, setExportedCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const mrpackInputRef = useRef<HTMLInputElement | null>(null);
+  const importMenuRef = useRef<HTMLDivElement | null>(null);
   const language = normalizeLanguage(settings.language);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (
+        importMenuRef.current &&
+        !importMenuRef.current.contains(e.target as Node)
+      ) {
+        setImportMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, []);
 
   useEffect(() => {
     tauriApi
@@ -155,25 +170,18 @@ export function Instances({
   };
 
   return (
-    <div className="mx-auto flex h-full max-w-5xl flex-col gap-4 overflow-hidden">
-      <header className="flex shrink-0 items-center justify-between gap-2 pb-1">
-        <div>
+    <div className="mx-auto flex h-full max-w-5xl flex-col gap-5 overflow-hidden">
+      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold tracking-tight text-white">
             {t(language, "instances.title")}
           </h2>
-          <p className="mt-1 text-sm text-zinc-300">
+          <p className="mt-1 truncate text-sm text-zinc-300">
             {t(language, "instances.subtitle")}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setWizardOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-400"
-          >
-            <Plus className="h-4 w-4" />
-            {t(language, "instances.newInstance")}
-          </button>
+
+        <div className="flex shrink-0 items-center gap-2.5">
           <input
             ref={mrpackInputRef}
             type="file"
@@ -181,24 +189,60 @@ export function Instances({
             onChange={(e) => void handleImportMrpack(e)}
             className="hidden"
           />
+
+          <div ref={importMenuRef} className="relative">
+            <button
+              type="button"
+              disabled={importingPack}
+              onClick={() => setImportMenuOpen((prev) => !prev)}
+              className="glass-panel flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold text-white transition-all hover:border-emerald-400/60 hover:bg-white/10 disabled:opacity-50"
+            >
+              <Download className="h-4 w-4 text-emerald-400" />
+              {importingPack
+                ? t(language, "instances.importing")
+                : t(language, "instances.import")}
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-zinc-400 transition-transform ${
+                  importMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {importMenuOpen && (
+              <div className="glass-panel absolute right-0 top-full z-30 mt-2 w-52 overflow-hidden rounded-xl border border-white/15 bg-zinc-950/95 p-1.5 shadow-2xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImportMenuOpen(false);
+                    mrpackInputRef.current?.click();
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold text-zinc-100 transition-colors hover:bg-white/10"
+                >
+                  <PackagePlus className="h-4 w-4 shrink-0 text-emerald-400" />
+                  {t(language, "instances.importMrpack")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImportMenuOpen(false);
+                    setModalMode("import");
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold text-zinc-100 transition-colors hover:bg-white/10"
+                >
+                  <Download className="h-4 w-4 shrink-0 text-emerald-400" />
+                  {t(language, "instances.importCfg")}
+                </button>
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
-            disabled={importingPack}
-            onClick={() => mrpackInputRef.current?.click()}
-            className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-white transition-all hover:border-emerald-400/60 hover:bg-white/10 disabled:opacity-50"
+            onClick={() => setWizardOpen(true)}
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-400"
           >
-            <PackagePlus className="h-4 w-4 text-emerald-400" />
-            {importingPack
-              ? t(language, "instances.importing")
-              : t(language, "instances.importMrpack")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setModalMode("import")}
-            className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-white transition-all hover:border-emerald-400/60 hover:bg-white/10"
-          >
-            <Download className="h-4 w-4 text-emerald-400" />
-            {t(language, "instances.importCfg")}
+            <Plus className="h-4 w-4" />
+            {t(language, "instances.newInstance")}
           </button>
         </div>
       </header>

@@ -29,6 +29,7 @@ export const ES_MESSAGES: Record<string, string> = {
   "home.noServers": "Guarda una IP para conectarte en 1 clic.",
   "instances.title": "Instancias",
   "instances.subtitle": "Crea perfiles aislados por versión y administra mods o códigos CFG1.",
+  "instances.import": "Importar",
   "instances.importCfg": "Importar código CFG1",
   "instances.importMrpack": "Importar .mrpack",
   "instances.importing": "Importando...",
