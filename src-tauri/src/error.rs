@@ -43,6 +43,9 @@ pub enum LaikaError {
     #[error("Config code error: {0}")]
     ConfigCode(String),
 
+    #[error("P2P LAN error: {0}")]
+    P2p(String),
+
     #[error("{0}")]
     Other(String),
 }

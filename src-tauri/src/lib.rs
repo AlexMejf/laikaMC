@@ -8,6 +8,7 @@ pub mod launcher;
 pub mod loaders;
 pub mod modrinth;
 pub mod mojang;
+pub mod p2p;
 pub mod state;
 
 use crate::state::AppState;
@@ -121,6 +122,11 @@ pub fn run() {
             commands::config_code::export_config_code,
             commands::config_code::preview_config_code,
             commands::config_code::import_config_code_cmd,
+            commands::p2p::get_p2p_status,
+            commands::p2p::scan_lan_worlds,
+            commands::p2p::start_p2p_host,
+            commands::p2p::join_p2p_room,
+            commands::p2p::stop_p2p_session,
         ])
         .run(tauri::generate_context!())
     {

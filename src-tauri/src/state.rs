@@ -101,6 +101,8 @@ pub struct LauncherSettings {
     pub discord_rpc_enabled: bool,
     #[serde(default)]
     pub quick_play_servers: Vec<QuickPlayServer>,
+    #[serde(default)]
+    pub p2p_custom_relay_url: Option<String>,
 }
 
 fn default_true() -> bool {
@@ -131,6 +133,7 @@ impl Default for LauncherSettings {
             data_dir_override: None,
             discord_rpc_enabled: true,
             quick_play_servers: Vec::new(),
+            p2p_custom_relay_url: None,
         }
     }
 }
@@ -142,6 +145,7 @@ pub struct AppState {
     pub manifest_cache: RwLock<Option<VersionManifest>>,
     pub horizon_mods_cache: RwLock<Option<Vec<HorizonModEntry>>>,
     pub settings: RwLock<LauncherSettings>,
+    pub p2p: std::sync::Arc<crate::p2p::P2pManager>,
 }
 
 impl AppState {
@@ -167,6 +171,7 @@ impl AppState {
             manifest_cache: RwLock::new(None),
             horizon_mods_cache: RwLock::new(None),
             settings: RwLock::new(settings),
+            p2p: std::sync::Arc::new(crate::p2p::P2pManager::new()),
         })
     }
 
@@ -221,6 +226,17 @@ impl AppState {
         }
 
         updated.data_dir_override = clean_override;
+        updated.p2p_custom_relay_url = updated
+            .p2p_custom_relay_url
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string);
+
+        if let Some(ref relay_raw) = updated.p2p_custom_relay_url {
+            crate::p2p::validate_relay_url(relay_raw)?;
+        }
+
         let next_data_dir = resolve_data_dir(&self.base_dir, updated.data_dir_override.as_deref());
         ensure_data_subdirs(&next_data_dir)?;
 

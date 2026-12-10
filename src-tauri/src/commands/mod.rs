@@ -5,5 +5,6 @@ pub mod launch;
 pub mod local_mods;
 pub mod mod_updates;
 pub mod modrinth;
+pub mod p2p;
 pub mod updater;
 pub mod versions;

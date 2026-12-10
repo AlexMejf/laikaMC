@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   ConfigCodePayload,
+  DetectedLanWorld,
   DownloadProgress,
   FabricLoaderInfo,
   GameExitEvent,
@@ -15,6 +16,7 @@ import type {
   LoaderType,
   ModUpdateSummary,
   ModrinthSearchResponse,
+  P2pStatus,
   ProjectVersion,
   ScreenshotEntry,
   SkinCatalogItem,
@@ -190,6 +192,18 @@ export const tauriApi = {
   importConfigCode: (code: string, instanceName: string) =>
     invoke<InstanceConfig>("import_config_code_cmd", { code, instanceName }),
 
+  getP2pStatus: () => invoke<P2pStatus>("get_p2p_status"),
+
+  scanLanWorlds: () => invoke<DetectedLanWorld[]>("scan_lan_worlds"),
+
+  startP2pHost: (worldName: string, port: number) =>
+    invoke<P2pStatus>("start_p2p_host", { worldName, port }),
+
+  joinP2pRoom: (roomCode: string) =>
+    invoke<P2pStatus>("join_p2p_room", { roomCode }),
+
+  stopP2pSession: () => invoke<P2pStatus>("stop_p2p_session"),
+
   onDownloadProgress: (cb: (p: DownloadProgress) => void): Promise<UnlistenFn> =>
     listen<DownloadProgress>("download-progress", (e) => cb(e.payload)),
 
@@ -198,4 +212,7 @@ export const tauriApi = {
 
   onGameExit: (cb: (e: GameExitEvent) => void): Promise<UnlistenFn> =>
     listen<GameExitEvent>("game-exit", (e) => cb(e.payload)),
+
+  onP2pStatus: (cb: (s: P2pStatus) => void): Promise<UnlistenFn> =>
+    listen<P2pStatus>("p2p-status", (e) => cb(e.payload)),
 };

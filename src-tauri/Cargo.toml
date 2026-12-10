@@ -31,3 +31,5 @@ thiserror = "2"
 anyhow = "1"
 dirs = "6"
 urlencoding = "2"
+iroh = "1.6"
+socket2 = { version = "0.5", features = ["all"] }

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:installer": "powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1",
+    "build:installer:all": "powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Target all"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.2.0",

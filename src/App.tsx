@@ -8,6 +8,7 @@ import { UpdateBanner } from "./components/UpdateBanner";
 import { LanguageProvider, normalizeLanguage } from "./i18n";
 import { Home } from "./pages/Home";
 import { Instances } from "./pages/Instances";
+import { LanPage } from "./pages/LanPage";
 import { ModrinthPage } from "./pages/ModrinthPage";
 import { Settings } from "./pages/Settings";
 import { tauriApi } from "./services/tauri";
@@ -17,6 +18,7 @@ import type {
   LauncherSettings,
   LauncherUpdateInfo,
   NavTab,
+  P2pStatus,
 } from "./types/launcher";
 
 const DEFAULT_SETTINGS: LauncherSettings = {
@@ -37,6 +39,18 @@ const DEFAULT_SETTINGS: LauncherSettings = {
   dataDirOverride: null,
   discordRpcEnabled: true,
   quickPlayServers: [],
+  p2pCustomRelayUrl: null,
+};
+
+const DEFAULT_P2P_STATUS: P2pStatus = {
+  mode: "idle",
+  roomCode: null,
+  worldName: null,
+  targetPort: null,
+  localPort: null,
+  connectedPeers: 0,
+  relayUrl: null,
+  customRelay: false,
 };
 
 export function App() {
@@ -58,6 +72,7 @@ export function App() {
   const [updateInfo, setUpdateInfo] = useState<LauncherUpdateInfo | null>(null);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [p2pStatus, setP2pStatus] = useState<P2pStatus>(DEFAULT_P2P_STATUS);
 
   const loadData = useCallback(async () => {
     try {
@@ -86,6 +101,10 @@ export function App() {
 
   useEffect(() => {
     void loadData();
+    void tauriApi
+      .getP2pStatus()
+      .then((st) => setP2pStatus(st))
+      .catch(() => {});
 
     void tauriApi
       .checkLauncherUpdate()
@@ -119,6 +138,7 @@ export function App() {
           `[system] Process exited (code: ${ev.code ?? "unknown"})`,
         ]);
       }),
+      tauriApi.onP2pStatus((st) => setP2pStatus(st)),
     ];
 
     return () => {
@@ -221,6 +241,7 @@ export function App() {
           <Sidebar
             activeTab={activeTab}
             language={language}
+            p2pActive={p2pStatus.mode !== "idle"}
             onSelect={setActiveTab}
           />
 
@@ -285,6 +306,14 @@ export function App() {
               <ModrinthPage
                 activeInstance={activeInstance}
                 onModInstalled={() => void loadData()}
+              />
+            )}
+
+            {activeTab === "lan" && (
+              <LanPage
+                language={language}
+                status={p2pStatus}
+                onStatusChange={setP2pStatus}
               />
             )}
 

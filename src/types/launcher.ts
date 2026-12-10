@@ -1,6 +1,6 @@
 export type LoaderType = "vanilla" | "fabric" | "neoforge" | "forge" | "horizon";
 
-export type NavTab = "home" | "instances" | "modrinth" | "settings";
+export type NavTab = "home" | "instances" | "modrinth" | "lan" | "settings";
 
 export type LauncherLanguage = "en" | "es" | "zh";
 
@@ -122,6 +122,26 @@ export interface LauncherSettings {
   dataDirOverride: string | null;
   discordRpcEnabled: boolean;
   quickPlayServers: QuickPlayServer[];
+  p2pCustomRelayUrl: string | null;
+}
+
+export interface DetectedLanWorld {
+  motd: string;
+  port: number;
+  lastSeenEpoch: number;
+}
+
+export type P2pMode = "idle" | "hosting" | "joined";
+
+export interface P2pStatus {
+  mode: P2pMode;
+  roomCode: string | null;
+  worldName: string | null;
+  targetPort: number | null;
+  localPort: number | null;
+  connectedPeers: number;
+  relayUrl: string | null;
+  customRelay: boolean;
 }
 
 export interface VersionSummary {

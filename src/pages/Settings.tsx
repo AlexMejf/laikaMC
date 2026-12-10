@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, Save } from "lucide-react";
 import { LanguageSettingsCard } from "../components/LanguageSettingsCard";
+import { NetworkSettingsCard } from "../components/NetworkSettingsCard";
 import { StorageSettingsCard } from "../components/StorageSettingsCard";
 import { UpdatesCard } from "../components/UpdatesCard";
 import { normalizeLanguage, t } from "../i18n";
@@ -108,6 +109,14 @@ export function Settings({ settings, onSave }: SettingsProps) {
         />
 
         <UpdatesCard />
+
+        <NetworkSettingsCard
+          language={language}
+          customRelayUrl={draft.p2pCustomRelayUrl ?? null}
+          onChange={(nextUrl) =>
+            setDraft({ ...draft, p2pCustomRelayUrl: nextUrl })
+          }
+        />
 
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
