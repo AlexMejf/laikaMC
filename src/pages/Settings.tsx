@@ -162,47 +162,6 @@ export function Settings({ settings, onSave }: SettingsProps) {
         </section>
 
         <section className="glass-panel space-y-4 rounded-2xl p-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            {t(language, "settings.auth")}
-          </h3>
-          <label className="flex items-center justify-between gap-4">
-            <div>
-              <span className="block text-sm font-semibold text-white">
-                {t(language, "settings.offlineMode")}
-              </span>
-              <span className="text-xs text-zinc-400">
-                {t(language, "settings.offlineModeDesc")}
-              </span>
-            </div>
-            <input
-              type="checkbox"
-              checked={draft.offlineMode}
-              onChange={(e) =>
-                setDraft({ ...draft, offlineMode: e.target.checked })
-              }
-              className="h-5 w-5 accent-emerald-500"
-            />
-          </label>
-
-          {draft.offlineMode && (
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-zinc-300">
-                {t(language, "settings.offlineUser")}
-              </label>
-              <input
-                type="text"
-                value={draft.offlineUsername}
-                onChange={(e) =>
-                  setDraft({ ...draft, offlineUsername: e.target.value })
-                }
-                maxLength={16}
-                className="w-full rounded-xl border border-white/15 bg-zinc-950/70 px-3 py-2 font-mono text-sm text-white focus:border-emerald-400 focus:outline-none"
-              />
-            </div>
-          )}
-        </section>
-
-        <section className="glass-panel space-y-4 rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
               {t(language, "settings.jvmMemory")}

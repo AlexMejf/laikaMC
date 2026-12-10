@@ -46,7 +46,7 @@ pub async fn launch_instance(
         session_to_auth_profile(session)
     } else {
         return Err(LaikaError::Validation(
-            "Sign in with Microsoft in your profile or enable Offline Mode.".to_string(),
+            "Sign in with your Microsoft account to play.".to_string(),
         ));
     };
 

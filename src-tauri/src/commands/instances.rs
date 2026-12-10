@@ -1,7 +1,10 @@
 use crate::auth::elyby::login_elyby;
 use crate::auth::microsoft::login_microsoft_browser;
 use crate::auth::offline::validate_offline_username;
-use crate::auth::skins::{apply_catalog_skin, search_skin_catalog, SkinCatalogItem};
+use crate::auth::skins::{
+    apply_catalog_skin, read_custom_skin_base64, search_skin_catalog, upload_custom_skin,
+    SkinCatalogItem,
+};
 use crate::error::{LaikaError, LaikaResult};
 use crate::java::detector::{detect_java_installations, JavaInstallation};
 use crate::modrinth::installer::target_folder_for_type;
@@ -209,6 +212,55 @@ pub async fn apply_skin(
 }
 
 #[tauri::command]
+pub async fn upload_custom_skin_cmd(
+    state: State<'_, AppState>,
+    data_base64: String,
+    variant: Option<String>,
+) -> LaikaResult<LauncherSettings> {
+    upload_custom_skin(&state, &data_base64, variant.as_deref().unwrap_or("classic")).await?;
+    Ok(state.settings.read().await.clone())
+}
+
+#[tauri::command]
+pub async fn get_custom_skin_base64(state: State<'_, AppState>) -> LaikaResult<Option<String>> {
+    read_custom_skin_base64(&state).await
+}
+
+#[tauri::command]
+pub async fn clear_launcher_data_and_cache(
+    state: State<'_, AppState>,
+) -> LaikaResult<LauncherSettings> {
+    {
+        let mut manifest_guard = state.manifest_cache.write().await;
+        *manifest_guard = None;
+    }
+    {
+        let mut horizon_guard = state.horizon_mods_cache.write().await;
+        *horizon_guard = None;
+    }
+
+    let data_dir = state.data_dir();
+    for folder in ["assets", "libraries", "versions"] {
+        let dir = data_dir.join(folder);
+        if dir.is_dir() {
+            let _ = tokio::fs::remove_dir_all(&dir).await;
+        }
+        let _ = tokio::fs::create_dir_all(&dir).await;
+    }
+
+    let skin_path = state.base_dir.join("skin.png");
+    if skin_path.is_file() {
+        let _ = tokio::fs::remove_file(&skin_path).await;
+    }
+
+    let current_lang = state.settings.read().await.language.clone();
+    let mut fresh = LauncherSettings::default();
+    fresh.language = current_lang;
+    state.save_settings(fresh).await?;
+    Ok(state.settings.read().await.clone())
+}
+
+#[tauri::command]
 pub async fn msa_browser_login(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -217,6 +269,7 @@ pub async fn msa_browser_login(
     let session = login_microsoft_browser(&app, &state, client_id.as_deref()).await?;
     let mut settings = state.settings.read().await.clone();
     settings.offline_mode = false;
+    settings.selected_skin_hash = None;
     settings.microsoft_client_id = Some(session.client_id.clone());
     settings.microsoft_session = Some(session);
     state.save_settings(settings).await?;
@@ -227,7 +280,8 @@ pub async fn msa_browser_login(
 pub async fn msa_logout(state: State<'_, AppState>) -> LaikaResult<LauncherSettings> {
     let mut settings = state.settings.read().await.clone();
     settings.microsoft_session = None;
-    settings.offline_mode = true;
+    settings.selected_skin_hash = None;
+    settings.offline_mode = false;
     state.save_settings(settings).await?;
     Ok(state.settings.read().await.clone())
 }

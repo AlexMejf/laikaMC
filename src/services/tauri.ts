@@ -150,6 +150,14 @@ export const tauriApi = {
   applySkin: (textureHash: string) =>
     invoke<LauncherSettings>("apply_skin", { textureHash }),
 
+  uploadCustomSkin: (dataBase64: string, variant: "classic" | "slim" = "classic") =>
+    invoke<LauncherSettings>("upload_custom_skin_cmd", { dataBase64, variant }),
+
+  getCustomSkinBase64: () => invoke<string | null>("get_custom_skin_base64"),
+
+  clearLauncherDataAndCache: () =>
+    invoke<LauncherSettings>("clear_launcher_data_and_cache"),
+
   msaBrowserLogin: (clientId: string | null = null) =>
     invoke<LauncherSettings>("msa_browser_login", { clientId }),
 

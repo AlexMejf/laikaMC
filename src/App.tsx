@@ -22,7 +22,7 @@ import type {
 } from "./types/launcher";
 
 const DEFAULT_SETTINGS: LauncherSettings = {
-  offlineMode: true,
+  offlineMode: false,
   offlineUsername: "Player",
   defaultMinRamMb: 1024,
   defaultMaxRamMb: 4096,
@@ -170,6 +170,14 @@ export function App() {
 
   const handleLaunch = async (serverAddress?: string) => {
     if (!activeInstance) return;
+    if (
+      !settings.offlineMode &&
+      !settings.microsoftSession &&
+      !settings.elybySession
+    ) {
+      setProfileOpen(true);
+      return;
+    }
     setLaunchError(null);
     setLaunchState("starting");
     setLogs([
@@ -265,12 +273,13 @@ export function App() {
                     ? settings.elybySession.username
                     : settings.offlineUsername
                 }
-                selectedSkinHash={
-                  !settings.offlineMode && settings.microsoftSession
-                    ? null
-                    : settings.selectedSkinHash
-                }
+                selectedSkinHash={settings.selectedSkinHash}
                 offlineMode={settings.offlineMode}
+                isAuthenticated={Boolean(
+                  settings.offlineMode ||
+                    settings.microsoftSession ||
+                    settings.elybySession
+                )}
                 customRamEnabled={settings.customRamEnabled}
                 defaultMinRamMb={settings.defaultMinRamMb}
                 defaultMaxRamMb={settings.defaultMaxRamMb}

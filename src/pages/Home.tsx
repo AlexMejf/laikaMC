@@ -4,6 +4,7 @@ import { ConsolePanel } from "../components/ConsolePanel";
 import { GlassSelect } from "../components/GlassSelect";
 import { ProgressBar } from "../components/ProgressBar";
 import { QuickPlayBar } from "../components/QuickPlayBar";
+import { SkinAvatar } from "../components/SkinAvatar";
 import { t } from "../i18n";
 import type {
   DownloadProgress,
@@ -20,6 +21,7 @@ interface HomeProps {
   username: string;
   selectedSkinHash: string | null;
   offlineMode: boolean;
+  isAuthenticated: boolean;
   customRamEnabled: boolean;
   defaultMinRamMb: number;
   defaultMaxRamMb: number;
@@ -44,6 +46,7 @@ export function Home({
   username,
   selectedSkinHash,
   offlineMode,
+  isAuthenticated,
   customRamEnabled,
   defaultMinRamMb,
   defaultMaxRamMb,
@@ -61,11 +64,6 @@ export function Home({
 }: HomeProps) {
   const [consoleReady, setConsoleReady] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
-  const [avatarFailed, setAvatarFailed] = useState(false);
-
-  useEffect(() => {
-    setAvatarFailed(false);
-  }, [username, selectedSkinHash]);
 
   useEffect(() => {
     if (launchState === "idle" && logs.length === 0) {
@@ -82,29 +80,31 @@ export function Home({
 
   const hasInstance = Boolean(activeInstance);
   const cleanUser = username.trim() || "Player";
-  const initial = cleanUser[0].toUpperCase();
   const avatarKey = selectedSkinHash || cleanUser;
-  const avatarUrl = `https://mc-heads.net/avatar/${encodeURIComponent(avatarKey)}/64`;
 
   return (
     <div className="relative flex min-h-full w-full flex-col items-center justify-center py-4">
       <button
         type="button"
         onClick={onOpenProfile}
-        title={`${cleanUser} (${offlineMode ? "Offline" : "Online"}) — Configure profile & skin`}
+        title={
+          isAuthenticated
+            ? `${cleanUser} (${offlineMode ? "Offline" : "Microsoft"})`
+            : t(language, "profile.signInPrompt")
+        }
         className="glass-panel group absolute right-0 top-0 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-emerald-400/40 text-base font-black text-emerald-300 shadow-xl shadow-black/40 transition-all hover:scale-105 hover:border-emerald-300"
       >
-        {!avatarFailed ? (
-          <img
-            src={avatarUrl}
-            alt={cleanUser}
-            onError={() => setAvatarFailed(true)}
-            className="h-full w-full object-cover [image-rendering:pixelated]"
-          />
-        ) : (
-          initial
-        )}
-        <span className="absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-zinc-950 bg-emerald-400" />
+        <SkinAvatar
+          skinKey={avatarKey}
+          fallbackLabel={cleanUser}
+          size={64}
+          unauthenticated={!isAuthenticated}
+        />
+        <span
+          className={`absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-zinc-950 ${
+            isAuthenticated ? "bg-emerald-400" : "bg-amber-400"
+          }`}
+        />
       </button>
 
       <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-6">

@@ -116,7 +116,7 @@ fn default_language() -> String {
 impl Default for LauncherSettings {
     fn default() -> Self {
         Self {
-            offline_mode: true,
+            offline_mode: false,
             offline_username: "Player".to_string(),
             default_min_ram_mb: 1024,
             default_max_ram_mb: 4096,
