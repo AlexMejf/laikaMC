@@ -11,6 +11,11 @@ param(
     [ValidateSet("nsis", "msi", "all")]
     [string]$Target = "nsis",
 
+    [ValidateSet("none", "patch", "minor", "major")]
+    [string]$Bump = "none",
+
+    [string]$SetVersion = "",
+
     [switch]$SkipTests,
 
     [switch]$OpenOutput
@@ -20,6 +25,16 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $RepoRoot
+
+# Subir versión si se solicitó (-Bump patch/minor/major o -SetVersion)
+if ($SetVersion -ne "") {
+    & (Join-Path $PSScriptRoot "bump-version.ps1") -Set $SetVersion | Out-Null
+} elseif ($Bump -ne "none") {
+    & (Join-Path $PSScriptRoot "bump-version.ps1") -Mode $Bump | Out-Null
+}
+
+$PkgVersion = ([regex]::Match((Get-Content (Join-Path $RepoRoot "package.json") -Raw), '"version"\s*:\s*"(\d+\.\d+\.\d+)"')).Groups[1].Value
+Write-Host "==> Versión a compilar: v$PkgVersion" -ForegroundColor Cyan
 
 # Asegurar Cargo en PATH
 $CargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
@@ -119,6 +134,7 @@ $ChecksumFile = Join-Path $OutDir "SHA256SUMS.txt"
 Set-Content -Path $ChecksumFile -Value $Checksums -Encoding ASCII
 Write-Host ""
 Write-Host "Checksums guardados en: $ChecksumFile" -ForegroundColor Cyan
+Write-Host "Tag recomendado para GitHub Release: v$PkgVersion" -ForegroundColor Yellow
 
 if ($OpenOutput) {
     Start-Process explorer.exe $OutDir

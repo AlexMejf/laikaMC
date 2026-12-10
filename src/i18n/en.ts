@@ -273,4 +273,19 @@ export const EN_MESSAGES: Record<string, string> = {
     "Open Minecraft -> Multiplayer: the world appears automatically under Local Network, or use the local address above.",
   "lan.relayLabel": "Relay",
   "lan.relayCustomBadge": "Custom",
+  "update.modalBadge": "Update Notice",
+  "update.modalTitle": "New LaikaMC Update Available",
+  "update.modalDesc":
+    "A new version with fixes and improvements is available. We recommend updating now to keep your launcher up to date.",
+  "update.notesTitle": "Release Notes",
+  "update.downloading": "Downloading update...",
+  "update.restartingHint":
+    "LaikaMC will close automatically to apply the update.",
+  "update.viewRelease": "View on GitHub",
+  "update.later": "Later",
+  "update.updateNow": "Update Now",
+  "update.updating": "Updating...",
+  "update.downloadManual": "Download",
+  "update.upToDate": "LaikaMC is up to date",
+  "update.available": "New version available",
 };

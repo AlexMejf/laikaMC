@@ -262,4 +262,18 @@ export const ZH_MESSAGES: Record<string, string> = {
     "打开 Minecraft → 多人游戏：世界会自动出现在局域网列表中，也可以使用上方本地地址直连。",
   "lan.relayLabel": "中继",
   "lan.relayCustomBadge": "自定义",
+  "update.modalBadge": "更新提醒",
+  "update.modalTitle": "发现 LaikaMC 新版本",
+  "update.modalDesc":
+    "新版本包含问题修复与功能改进。建议立即更新以获得最佳体验。",
+  "update.notesTitle": "更新日志",
+  "update.downloading": "正在下载更新...",
+  "update.restartingHint": "LaikaMC 将自动关闭并应用更新。",
+  "update.viewRelease": "在 GitHub 查看",
+  "update.later": "稍后提醒",
+  "update.updateNow": "立即更新",
+  "update.updating": "正在更新...",
+  "update.downloadManual": "前往下载",
+  "update.upToDate": "LaikaMC 已是最新版本",
+  "update.available": "发现新版本",
 };

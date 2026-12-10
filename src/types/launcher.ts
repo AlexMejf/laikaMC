@@ -53,6 +53,7 @@ export interface ModUpdateSummary {
 export interface LauncherUpdateInfo {
   currentVersion: string;
   latestVersion: string;
+  releaseName: string;
   hasUpdate: boolean;
   releaseUrl: string;
   notes: string;

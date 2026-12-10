@@ -1,3 +1,7 @@
+use super::updater_version::{
+    extract_version_label, is_installer_asset, is_newer_version, spawn_installer,
+    spawn_self_replace,
+};
 use crate::error::{LaikaError, LaikaResult};
 use crate::mojang::downloader::ProgressEmitter;
 use crate::state::AppState;
@@ -6,8 +10,8 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 use tokio::io::AsyncWriteExt;
 
-const GITHUB_LATEST_RELEASE_URL: &str =
-    "https://api.github.com/repos/AlexMejf/laikaMC/releases/latest";
+const GITHUB_RELEASES_URL: &str =
+    "https://api.github.com/repos/AlexMejf/laikaMC/releases?per_page=10";
 const HORIZON_SHA256SUMS_URL: &str = "https://dl.playhorizon.dev/nightly/SHA256SUMS";
 const MCLOGS_API_URL: &str = "https://api.mclo.gs/1/log";
 
@@ -16,6 +20,7 @@ const MCLOGS_API_URL: &str = "https://api.mclo.gs/1/log";
 pub struct LauncherUpdateInfo {
     pub current_version: String,
     pub latest_version: String,
+    pub release_name: String,
     pub has_update: bool,
     pub release_url: String,
     pub notes: String,
@@ -40,7 +45,13 @@ struct GithubAsset {
 #[derive(Debug, Deserialize)]
 struct GithubRelease {
     tag_name: String,
+    #[serde(default)]
+    name: Option<String>,
     html_url: String,
+    #[serde(default)]
+    draft: bool,
+    #[serde(default)]
+    prerelease: bool,
     #[serde(default)]
     body: Option<String>,
     #[serde(default)]
@@ -61,7 +72,7 @@ pub async fn check_launcher_update(
     let current = env!("CARGO_PKG_VERSION").to_string();
     let resp = state
         .http
-        .get(GITHUB_LATEST_RELEASE_URL)
+        .get(GITHUB_RELEASES_URL)
         .header("Accept", "application/vnd.github+json")
         .send()
         .await?;
@@ -70,6 +81,7 @@ pub async fn check_launcher_update(
         return Ok(LauncherUpdateInfo {
             current_version: current.clone(),
             latest_version: current,
+            release_name: String::new(),
             has_update: false,
             release_url: "https://github.com/AlexMejf/laikaMC/releases".to_string(),
             notes: "No published GitHub releases yet.".to_string(),
@@ -78,31 +90,57 @@ pub async fn check_launcher_update(
         });
     }
 
-    let release: GithubRelease = resp.error_for_status()?.json().await?;
-    let latest = release
-        .tag_name
-        .trim()
-        .trim_start_matches('v')
+    let releases: Vec<GithubRelease> = resp.error_for_status()?.json().await?;
+    let published: Vec<&GithubRelease> = releases.iter().filter(|r| !r.draft).collect();
+    let Some(release) = published
+        .iter()
+        .copied()
+        .find(|r| !r.prerelease)
+        .or_else(|| published.first().copied())
+    else {
+        return Ok(LauncherUpdateInfo {
+            current_version: current.clone(),
+            latest_version: current,
+            release_name: String::new(),
+            has_update: false,
+            release_url: "https://github.com/AlexMejf/laikaMC/releases".to_string(),
+            notes: "No published GitHub releases yet.".to_string(),
+            asset_url: None,
+            asset_name: None,
+        });
+    };
+
+    let release_name = release
+        .name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(&release.tag_name)
         .to_string();
+    let latest = extract_version_label(&release.tag_name, &release_name);
     let has_update = is_newer_version(&current, &latest);
 
     let chosen_asset = release
         .assets
         .iter()
-        .find(|a| a.name.eq_ignore_ascii_case("laikamc.exe"))
+        .find(|a| {
+            let lower = a.name.to_ascii_lowercase();
+            lower.ends_with("-setup.exe") || lower.ends_with(".exe")
+        })
         .or_else(|| {
             release
                 .assets
                 .iter()
-                .find(|a| a.name.to_ascii_lowercase().ends_with(".exe"))
+                .find(|a| a.name.to_ascii_lowercase().ends_with(".msi"))
         });
 
     Ok(LauncherUpdateInfo {
         current_version: current,
         latest_version: latest,
+        release_name,
         has_update,
-        release_url: release.html_url,
-        notes: release.body.unwrap_or_default(),
+        release_url: release.html_url.clone(),
+        notes: release.body.clone().unwrap_or_default(),
         asset_url: chosen_asset.map(|a| a.browser_download_url.clone()),
         asset_name: chosen_asset.map(|a| a.name.clone()),
     })
@@ -124,12 +162,24 @@ pub async fn install_launcher_update(
         ));
     }
 
+    let is_installer = is_installer_asset(clean_url);
     let current_exe = std::env::current_exe()
         .map_err(|e| LaikaError::Other(format!("Could not locate current executable: {e}")))?;
-    let parent_dir = current_exe
-        .parent()
-        .ok_or_else(|| LaikaError::Other("Invalid executable directory".to_string()))?;
-    let staging_path = parent_dir.join("laikamc.exe.new");
+
+    let staging_path = if is_installer {
+        let filename = clean_url
+            .rsplit('/')
+            .next()
+            .and_then(|s| s.split('?').next())
+            .filter(|s| !s.is_empty())
+            .unwrap_or("LaikaMC-update-setup.exe");
+        std::env::temp_dir().join(filename)
+    } else {
+        let parent_dir = current_exe
+            .parent()
+            .ok_or_else(|| LaikaError::Other("Invalid executable directory".to_string()))?;
+        parent_dir.join("laikamc.exe.new")
+    };
 
     let emitter = ProgressEmitter::new(app.clone());
     emitter.emit("Updating LaikaMC", "Downloading latest release...", 0, 100);
@@ -164,46 +214,28 @@ pub async fn install_launcher_update(
     file.flush().await?;
     drop(file);
 
-    if downloaded < 1_000_000 || &header != b"MZ" {
+    let is_msi = staging_path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.eq_ignore_ascii_case("msi"))
+        .unwrap_or(false);
+
+    if downloaded < 1_000_000 || (!is_msi && &header != b"MZ") {
         let _ = tokio::fs::remove_file(&staging_path).await;
         return Err(LaikaError::Validation(
             "Downloaded update file is not a valid Windows executable".to_string(),
         ));
     }
 
-    emitter.emit("Updating LaikaMC", "Applying update & restarting...", 100, 100);
-    spawn_self_replace(&current_exe, &staging_path)?;
+    if is_installer {
+        emitter.emit("Updating LaikaMC", "Applying update & restarting...", 100, 100);
+        spawn_installer(&staging_path, &current_exe)?;
+    } else {
+        emitter.emit("Updating LaikaMC", "Applying update & restarting...", 100, 100);
+        spawn_self_replace(&current_exe, &staging_path)?;
+    }
     app.exit(0);
     Ok(())
-}
-
-#[cfg(target_os = "windows")]
-fn spawn_self_replace(current_exe: &std::path::Path, staging_exe: &std::path::Path) -> LaikaResult<()> {
-    use std::os::windows::process::CommandExt;
-    use std::process::Command;
-
-    let pid = std::process::id();
-    let cur = current_exe.to_string_lossy().replace('\'', "''");
-    let stg = staging_exe.to_string_lossy().replace('\'', "''");
-
-    let script = format!(
-        "for ($i=0; $i -lt 60; $i++) {{ if (-not (Get-Process -Id {pid} -ErrorAction SilentlyContinue)) {{ break }}; Start-Sleep -Milliseconds 250 }}; \
-         for ($j=0; $j -lt 20; $j++) {{ try {{ Move-Item -LiteralPath '{stg}' -Destination '{cur}' -Force; break }} catch {{ Start-Sleep -Milliseconds 300 }} }}; \
-         Start-Process -FilePath '{cur}'"
-    );
-
-    Command::new("powershell")
-        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script])
-        .creation_flags(0x08000000)
-        .spawn()
-        .map_err(|e| LaikaError::Other(format!("Could not launch updater helper: {e}")))?;
-
-    Ok(())
-}
-
-#[cfg(not(target_os = "windows"))]
-fn spawn_self_replace(_current_exe: &std::path::Path, _staging_exe: &std::path::Path) -> LaikaResult<()> {
-    Err(LaikaError::Other("Auto-replace is only supported on Windows".to_string()))
 }
 
 #[tauri::command]
@@ -303,24 +335,4 @@ pub async fn upload_crash_log(
                 .unwrap_or_else(|| "Failed to upload log to mclo.gs".to_string()),
         ))
     }
-}
-
-fn is_newer_version(current: &str, latest: &str) -> bool {
-    let parse = |s: &str| -> Vec<u32> {
-        s.split(|c: char| !c.is_ascii_digit())
-            .filter(|p| !p.is_empty())
-            .filter_map(|p| p.parse::<u32>().ok())
-            .collect()
-    };
-    let cur = parse(current);
-    let lat = parse(latest);
-    let len = cur.len().max(lat.len());
-    for i in 0..len {
-        let a = *cur.get(i).unwrap_or(&0);
-        let b = *lat.get(i).unwrap_or(&0);
-        if b != a {
-            return b > a;
-        }
-    }
-    false
 }
