@@ -7,4 +7,5 @@ pub mod mod_updates;
 pub mod modrinth;
 pub mod p2p;
 pub mod updater;
+mod updater_version;
 pub mod versions;

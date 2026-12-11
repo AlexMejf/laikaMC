@@ -1,14 +1,18 @@
 {
   "name": "laikamc",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "version:hotfix": "powershell -ExecutionPolicy Bypass -File scripts/bump-version.ps1 -Mode patch",
+    "version:minor": "powershell -ExecutionPolicy Bypass -File scripts/bump-version.ps1 -Mode minor",
     "build:installer": "powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1",
+    "build:hotfix": "powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Bump patch",
+    "build:minor": "powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Bump minor",
     "build:installer:all": "powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Target all"
   },
   "dependencies": {

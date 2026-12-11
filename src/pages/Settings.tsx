@@ -10,14 +10,16 @@ import type {
   JavaInstallation,
   LauncherLanguage,
   LauncherSettings,
+  LauncherUpdateInfo,
 } from "../types/launcher";
 
 interface SettingsProps {
   settings: LauncherSettings;
   onSave: (updated: LauncherSettings) => Promise<void>;
+  onUpdateFound?: (info: LauncherUpdateInfo) => void;
 }
 
-export function Settings({ settings, onSave }: SettingsProps) {
+export function Settings({ settings, onSave, onUpdateFound }: SettingsProps) {
   const [draft, setDraft] = useState<LauncherSettings>(settings);
   const [javaList, setJavaList] = useState<JavaInstallation[]>([]);
   const [systemRamMb, setSystemRamMb] = useState<number>(8192);
@@ -108,7 +110,7 @@ export function Settings({ settings, onSave }: SettingsProps) {
           onError={(msg) => setError(msg)}
         />
 
-        <UpdatesCard />
+        <UpdatesCard onUpdateFound={onUpdateFound} />
 
         <NetworkSettingsCard
           language={language}

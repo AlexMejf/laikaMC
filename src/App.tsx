@@ -5,6 +5,7 @@ import { Sidebar } from "./components/Sidebar";
 import { SplashScreen } from "./components/SplashScreen";
 import { TitleBar } from "./components/TitleBar";
 import { UpdateBanner } from "./components/UpdateBanner";
+import { UpdateModal } from "./components/UpdateModal";
 import { LanguageProvider, normalizeLanguage } from "./i18n";
 import { Home } from "./pages/Home";
 import { Instances } from "./pages/Instances";
@@ -70,6 +71,7 @@ export function App() {
     "visible"
   );
   const [updateInfo, setUpdateInfo] = useState<LauncherUpdateInfo | null>(null);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [p2pStatus, setP2pStatus] = useState<P2pStatus>(DEFAULT_P2P_STATUS);
@@ -108,18 +110,10 @@ export function App() {
 
     void tauriApi
       .checkLauncherUpdate()
-      .then(async (info) => {
+      .then((info) => {
         if (!info.hasUpdate) return;
         setUpdateInfo(info);
-        if (info.assetUrl && !import.meta.env.DEV) {
-          setUpdatingApp(true);
-          try {
-            await tauriApi.installLauncherUpdate(info.assetUrl);
-          } catch (err) {
-            setUpdateError(String(err));
-            setUpdatingApp(false);
-          }
-        }
+        setUpdateModalOpen(true);
       })
       .catch(() => {
         // ignore offline startup update check errors
@@ -213,6 +207,18 @@ export function App() {
     await handleSaveSettings({ ...settings, quickPlayServers: next });
   };
 
+  const handleInstallUpdate = () => {
+    if (!updateInfo?.assetUrl) return;
+    setUpdatingApp(true);
+    setUpdateError(null);
+    void tauriApi
+      .installLauncherUpdate(updateInfo.assetUrl)
+      .catch((err) => {
+        setUpdateError(String(err));
+        setUpdatingApp(false);
+      });
+  };
+
   return (
     <LanguageProvider language={language}>
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-zinc-950 text-zinc-100">
@@ -224,23 +230,13 @@ export function App() {
 
       <div className="relative z-10 flex h-full w-full flex-col overflow-hidden">
         <TitleBar />
-        {updateInfo && (
+        {updateInfo && !updateModalOpen && (
           <UpdateBanner
             updateInfo={updateInfo}
             installing={updatingApp}
             progress={progress}
             error={updateError}
-            onInstallNow={() => {
-              if (!updateInfo.assetUrl) return;
-              setUpdatingApp(true);
-              setUpdateError(null);
-              void tauriApi
-                .installLauncherUpdate(updateInfo.assetUrl)
-                .catch((err) => {
-                  setUpdateError(String(err));
-                  setUpdatingApp(false);
-                });
-            }}
+            onInstallNow={handleInstallUpdate}
             onDismiss={() => setUpdateInfo(null)}
           />
         )}
@@ -327,7 +323,15 @@ export function App() {
             )}
 
             {activeTab === "settings" && (
-              <Settings settings={settings} onSave={handleSaveSettings} />
+              <Settings
+                settings={settings}
+                onSave={handleSaveSettings}
+                onUpdateFound={(info) => {
+                  setUpdateInfo(info);
+                  setUpdateError(null);
+                  setUpdateModalOpen(true);
+                }}
+              />
             )}
           </main>
         </div>
@@ -339,6 +343,17 @@ export function App() {
           onSave={handleSaveSettings}
           onSettingsReplaced={setSettings}
           onClose={() => setProfileOpen(false)}
+        />
+      )}
+
+      {updateInfo && updateModalOpen && (
+        <UpdateModal
+          updateInfo={updateInfo}
+          installing={updatingApp}
+          progress={progress}
+          error={updateError}
+          onInstallNow={handleInstallUpdate}
+          onLater={() => setUpdateModalOpen(false)}
         />
       )}
 

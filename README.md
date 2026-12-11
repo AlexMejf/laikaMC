@@ -42,3 +42,7 @@ cd src-tauri && cargo test
 # Build standalone release binary
 npm run tauri build -- --no-bundle
 ```
+
+## Code Signing
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See [SIGNING_POLICY.md](SIGNING_POLICY.md) for details and our privacy policy.

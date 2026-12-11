@@ -274,4 +274,19 @@ export const ES_MESSAGES: Record<string, string> = {
     "Abre Minecraft → Multijugador: el mundo aparecerá solo en Red Local, o conéctate con la dirección local de arriba.",
   "lan.relayLabel": "Relay",
   "lan.relayCustomBadge": "Personalizado",
+  "update.modalBadge": "Advertencia de actualización",
+  "update.modalTitle": "Nueva versión de LaikaMC disponible",
+  "update.modalDesc":
+    "Hay una nueva versión disponible con correcciones y mejoras. Te recomendamos actualizar ahora para mantener tu launcher al día.",
+  "update.notesTitle": "Novedades de esta versión",
+  "update.downloading": "Descargando actualización...",
+  "update.restartingHint":
+    "LaikaMC se cerrará automáticamente para aplicar la actualización.",
+  "update.viewRelease": "Ver en GitHub",
+  "update.later": "Más tarde",
+  "update.updateNow": "Actualizar ahora",
+  "update.updating": "Actualizando...",
+  "update.downloadManual": "Descargar",
+  "update.upToDate": "LaikaMC está actualizado",
+  "update.available": "Nueva versión disponible",
 };

@@ -4,7 +4,11 @@ import { useLanguage } from "../i18n";
 import { tauriApi } from "../services/tauri";
 import type { HorizonUpdateInfo, LauncherUpdateInfo } from "../types/launcher";
 
-export function UpdatesCard() {
+interface UpdatesCardProps {
+  onUpdateFound?: (info: LauncherUpdateInfo) => void;
+}
+
+export function UpdatesCard({ onUpdateFound }: UpdatesCardProps) {
   const [checkingLauncher, setCheckingLauncher] = useState(false);
   const [installingLauncher, setInstallingLauncher] = useState(false);
   const [checkingHorizon, setCheckingHorizon] = useState(false);
@@ -24,6 +28,9 @@ export function UpdatesCard() {
     try {
       const info = await tauriApi.checkLauncherUpdate();
       setLauncherInfo(info);
+      if (info.hasUpdate) {
+        onUpdateFound?.(info);
+      }
     } catch (err) {
       setError(String(err));
     } finally {
@@ -105,8 +112,8 @@ export function UpdatesCard() {
           <div>
             <p className="font-semibold text-white">
               {launcherInfo.hasUpdate
-                ? `New version v${launcherInfo.latestVersion} available!`
-                : `LaikaMC v${launcherInfo.currentVersion} is up to date.`}
+                ? `${tr("update.available")}: ${launcherInfo.latestVersion}`
+                : `${tr("update.upToDate")} (v${launcherInfo.currentVersion})`}
             </p>
             {launcherInfo.notes && (
               <p className="mt-0.5 line-clamp-2 text-[11px] text-zinc-400">

@@ -1,6 +1,6 @@
 [package]
 name = "laikamc"
-version = "0.1.0"
+version = "0.2.0"
 description = "LaikaMC - Minimalist Minecraft Launcher"
 authors = ["AexStudio"]
 edition = "2021"
