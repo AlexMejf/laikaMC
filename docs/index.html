@@ -6,7 +6,7 @@
     <title>LaikaMC — by AexStudio</title>
     <meta
       name="description"
-      content="LaikaMC by AexStudio: a minimalist, lightweight (~14 MB) launcher for Minecraft Java Edition and Rust Edition (Horizon), built with Rust and Tauri v2."
+      content="LaikaMC by AexStudio: a minimalist, lightweight (~14 MB) launcher for Minecraft Java Edition (Vanilla, Fabric, Forge, NeoForge) and Rust Edition (Horizon), with P2P LAN, modpacks, skins, and silent updates."
     />
     <link rel="icon" type="image/svg+xml" href="./laikaLogo.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,6 +35,7 @@
           <a href="#interface" class="nav-link" data-section="interface" data-i18n="nav.interface">Interface</a>
           <a href="#engines" class="nav-link" data-section="engines" data-i18n="nav.engines">Engines</a>
           <a href="#explore" class="nav-link" data-section="explore" data-i18n="nav.explore">Explore</a>
+          <a href="#features" class="nav-link" data-section="features" data-i18n="nav.features">Features</a>
           <a href="#cfg1" class="nav-link" data-section="cfg1" data-i18n="nav.cfg1">CFG1</a>
         </nav>
         <div class="nav-actions">
@@ -74,6 +75,7 @@
       <a href="#interface" class="rail-dot" title="Interface" data-i18n-title="rail.interface"></a>
       <a href="#engines" class="rail-dot" title="Engines" data-i18n-title="rail.engines"></a>
       <a href="#explore" class="rail-dot" title="Explore &amp; Skins" data-i18n-title="rail.explore"></a>
+      <a href="#features" class="rail-dot" title="P2P LAN &amp; Tools" data-i18n-title="rail.features"></a>
       <a href="#cfg1" class="rail-dot" title="CFG1 &amp; Download" data-i18n-title="rail.cfg1"></a>
     </aside>
 
@@ -89,9 +91,9 @@
             <span>Native, fast, and modular.</span>
           </h1>
           <p class="hero-desc" data-i18n-html="hero.desc">
-            <strong>LaikaMC</strong> unifies <strong>Vanilla, Fabric, NeoForge</strong>, and
-            <strong>Rust Edition (Horizon)</strong> into a single ~14 MB executable with verified
-            direct downloads from official servers.
+            <strong>LaikaMC</strong> unifies <strong>Vanilla, Fabric, Forge, NeoForge</strong>, and
+            <strong>Rust Edition (Horizon)</strong> into a lightweight ~14 MB launcher with P2P LAN
+            multiplayer, 1-click modpacks, and verified official downloads.
           </p>
 
           <div class="cta-row">
@@ -121,7 +123,7 @@
               <span data-i18n="metric.size">Standalone release binary</span>
             </div>
             <div class="glass hero-metric">
-              <strong data-count="4" data-suffix=" Engines" data-i18n-suffix="metric.engines.suffix">4 Engines</strong>
+              <strong data-count="5" data-suffix=" Engines" data-i18n-suffix="metric.engines.suffix">5 Engines</strong>
               <span data-i18n="metric.engines.label">Java &amp; Rust Edition</span>
             </div>
             <div class="glass hero-metric">
@@ -145,26 +147,26 @@
             <ul class="feature-list reveal-copy">
               <li>
                 <span data-i18n-html="s1.f1">
-                  <strong>Distraction-free design:</strong> A sleek, borderless window that keeps
-                  your profile and worlds front and center.
+                  <strong>Distraction-free design:</strong> A sleek, borderless window with a
+                  glassmorphism splash screen and native English, Spanish, and Chinese support.
                 </span>
               </li>
               <li>
                 <span data-i18n-html="s1.f2">
-                  <strong>Stays out of your way:</strong> Automatically tucks itself away while you
-                  play and pops right back up when you close the game.
+                  <strong>Stays out of your way:</strong> Automatically tucks itself into the
+                  system tray while you play, prevents duplicate windows, and pops back up on exit.
                 </span>
               </li>
               <li>
                 <span data-i18n-html="s1.f3">
-                  <strong>Zero Java headaches:</strong> Automatically detects your PC's memory and
-                  safely installs the exact Java version you need.
+                  <strong>Zero Java headaches:</strong> Detects your PC's memory, installs the exact
+                  Java runtime you need, and lets you choose any custom install folder.
                 </span>
               </li>
               <li>
                 <span data-i18n-html="s1.f4">
-                  <strong>Safe &amp; easy login:</strong> Sign in with your official Microsoft
-                  account in seconds and jump right back into the launcher.
+                  <strong>Flexible, safe login:</strong> Sign in first with your official Microsoft
+                  account, or switch seamlessly to Ely.by and offline profiles.
                 </span>
               </li>
             </ul>
@@ -188,26 +190,27 @@
             <div class="chip-row reveal-copy">
               <span class="chip">Vanilla</span>
               <span class="chip">Fabric</span>
+              <span class="chip">Forge</span>
               <span class="chip">NeoForge</span>
               <span class="chip">Horizon (Rust)</span>
             </div>
             <ul class="feature-list reveal-copy">
               <li>
                 <span data-i18n-html="s2.f1">
-                  <strong>No messy installers:</strong> Pick your Minecraft version and loader—LaikaMC
-                  sets everything up automatically in the background.
+                  <strong>3-step setup wizard:</strong> Create or edit instances in seconds—pick
+                  your loader and version, and LaikaMC handles everything in the background.
                 </span>
               </li>
               <li>
                 <span data-i18n-html="s2.f2">
                   <strong>Ready for Horizon:</strong> Jump into the Rust Edition with zero manual
-                  setup; LaikaMC prepares your files and launches right in.
+                  setup; LaikaMC prepares official files and launches right in.
                 </span>
               </li>
               <li>
                 <span data-i18n-html="s2.f3">
                   <strong>100% official &amp; verified:</strong> Every file downloads straight from
-                  official servers and is checked automatically so your game stays safe.
+                  official servers with automatic hash checks so your game stays safe.
                 </span>
               </li>
             </ul>
@@ -222,29 +225,29 @@
       <section id="explore" class="showcase-section">
         <div class="container split">
           <div>
-            <span class="eyebrow reveal-copy" data-i18n="s3.eyebrow">03 / Mods, Shaders &amp; Skins</span>
+            <span class="eyebrow reveal-copy" data-i18n="s3.eyebrow">03 / Mods, Modpacks &amp; Skins</span>
             <h2 class="reveal-copy" data-i18n="s3.title">Customize your game in one click.</h2>
             <p class="lead reveal-copy" data-i18n="s3.lead">
-              Search and install mods, shaders, resource packs, and skins right inside the
-              launcher—no browser tabs or dragging files into folders.
+              Install mods, full modpacks, shaders, resource packs, and custom skins right inside
+              the launcher—and keep them updated with a single click.
             </p>
             <ul class="feature-list reveal-copy">
               <li>
                 <span data-i18n-html="s3.f1">
-                  <strong>Shaders that just work:</strong> Pick any shader on Fabric or NeoForge
-                  and LaikaMC automatically sets up Iris and Sodium for you.
+                  <strong>Shaders &amp; dependencies handled:</strong> Pick any shader to auto-install
+                  Iris and Sodium, with required libraries resolved automatically.
                 </span>
               </li>
               <li>
                 <span data-i18n-html="s3.f2">
-                  <strong>No missing dependencies:</strong> Required libraries install alongside
-                  your mods, with an easy version picker whenever you want full control.
+                  <strong>Modpacks &amp; 1-click updates:</strong> Import modpacks, update installed
+                  mods in one click, or drop local <code>.jar</code> files with auto-detection.
                 </span>
               </li>
               <li>
                 <span data-i18n-html="s3.f3">
-                  <strong>Instant skin catalog:</strong> Browse and apply new skins across all
-                  your worlds in seconds—no extra setup needed.
+                  <strong>Catalog &amp; custom PNG skins:</strong> Browse ready-to-use skins or
+                  upload your own custom PNG and apply it across your worlds in seconds.
                 </span>
               </li>
             </ul>
@@ -255,18 +258,100 @@
         </div>
       </section>
 
-      <!-- Section 5: 100dvh CFG1, Landscape & Grass/Dirt Footer -->
+      <!-- Section 5: 100dvh P2P LAN, Quick Play & Pro Tools -->
+      <section id="features" class="showcase-section">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow reveal-copy" data-i18n="s5.eyebrow">04 / Multiplayer &amp; Pro Tools</span>
+            <h2 class="reveal-copy" data-i18n="s5.title">Built to play together—without friction.</h2>
+            <p class="lead reveal-copy" data-i18n="s5.lead">
+              Everything you used to install extra apps for is now built right in, keeping your
+              setup fast, social, and always up to date.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="glass bento-card bento-featured">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M1.42 9a16 16 0 0 1 21.16 0" /><path d="M8.53 16.11a6 6 0 0 1 6.95 0" /><line x1="12" y1="20" x2="12.01" y2="20" /></svg>
+              </div>
+              <h3 data-i18n="s5.c1.title">P2P LAN Multiplayer</h3>
+              <p data-i18n="s5.c1.desc">
+                Auto-detect your open LAN world, share a room code, and play with friends without
+                port forwarding—with optional custom relay support.
+              </p>
+            </article>
+
+            <article class="glass bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+              </div>
+              <h3 data-i18n="s5.c2.title">Quick Play Servers</h3>
+              <p data-i18n="s5.c2.desc">
+                Jump straight into your favorite multiplayer servers directly from the Home screen
+                in one click—skipping the title screen.
+              </p>
+            </article>
+
+            <article class="glass bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></svg>
+              </div>
+              <h3 data-i18n="s5.c3.title">Discord Rich Presence</h3>
+              <p data-i18n="s5.c3.desc">
+                Automatically displays your active Minecraft version, loader, and instance on your
+                Discord profile while you play.
+              </p>
+            </article>
+
+            <article class="glass bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+              </div>
+              <h3 data-i18n="s5.c4.title">Worlds, Screenshots &amp; Logs</h3>
+              <p data-i18n="s5.c4.desc">
+                Manage worlds and screenshots per instance, clear cache cleanly, and upload crash
+                logs to mclo.gs in one click.
+              </p>
+            </article>
+
+            <article class="glass bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+              </div>
+              <h3 data-i18n="s5.c5.title">Silent Auto-Updates</h3>
+              <p data-i18n="s5.c5.desc">
+                Checks GitHub Releases on startup and updates in place silently on Windows with no
+                intrusive installer wizards.
+              </p>
+            </article>
+
+            <article class="glass bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+              </div>
+              <h3 data-i18n="s5.c6.title">Custom Storage &amp; 3 Languages</h3>
+              <p data-i18n="s5.c6.desc">
+                Move your Minecraft folder to any drive with a native picker and switch the entire
+                launcher between EN, ES, and 中文.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: 100dvh CFG1, Landscape & Grass/Dirt Footer -->
       <section id="cfg1" class="showcase-section landscape-section">
         <div class="landscape-bg" aria-hidden="true"></div>
         <div class="container finale-wrap">
           <div class="glass cfg-card reveal-copy">
-            <span class="pill" data-i18n="s4.pill">04 / Share Your Setup</span>
+            <span class="pill" data-i18n="s4.pill">05 / Share Your Setup</span>
             <h2 style="margin-top: 14px; font-size: clamp(1.9rem, 3.5vw, 2.8rem)" data-i18n="s4.title">
               Share your exact modpack with a single code.
             </h2>
             <p class="lead" style="max-width: 580px; margin: 12px auto 0" data-i18n="s4.lead">
-              Turn your version, loader, and mod list into a short CFG1 code. Send it to
-              friends—they paste it, click import, and play with the exact same setup without
+              Export your version, loader, and mod list as a short CFG1 code—or import standard
+              modpacks in one menu. Friends paste, import, and play the exact same setup without
               touching their worlds.
             </p>
             <div class="cfg-code-row">

@@ -69,6 +69,7 @@
     const lead = section.querySelector(".lead");
     const listItems = section.querySelectorAll(".feature-list li");
     const chips = section.querySelectorAll(".chip");
+    const bentoCards = section.querySelectorAll(".bento-card");
     const media = section.querySelector(".reveal-media");
     const cfgCard = section.querySelector(".cfg-card");
 
@@ -108,6 +109,21 @@
           opacity: 0,
           stagger: 0.11,
           duration: 0.55,
+        },
+        "-=0.25"
+      );
+    }
+
+    if (bentoCards.length) {
+      tl.from(
+        bentoCards,
+        {
+          y: 28,
+          opacity: 0,
+          scale: 0.96,
+          stagger: 0.08,
+          duration: 0.55,
+          clearProps: "transform",
         },
         "-=0.25"
       );

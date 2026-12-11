@@ -166,6 +166,74 @@
   color: #e4e4e7;
 }
 
+.section-header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 36px;
+}
+
+.section-header h2 {
+  margin-top: 12px;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.section-header .lead {
+  margin-top: 14px;
+  color: #d4d4d8;
+  font-size: 16px;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.bento-card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.bento-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(52, 211, 153, 0.38);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 24px rgba(16, 185, 129, 0.12);
+}
+
+.bento-featured {
+  border-color: rgba(52, 211, 153, 0.28);
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.12), var(--glass) 58%);
+}
+
+.bento-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-light);
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.26);
+}
+
+.bento-card h3 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.bento-card p {
+  font-size: 14px;
+  color: #c4c4cc;
+  line-height: 1.5;
+}
+
 /* Finale 100dvh with Minecraft Landscape backdrop */
 .landscape-section {
   position: relative;
@@ -242,32 +310,10 @@
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
 }
 
-.mc-footer-inner a {
-  color: #6fe374;
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.mc-footer-disclaimer {
-  margin-top: 8px;
-  font-size: 11px;
-  color: #c2b2a4;
-}
-
-.cfg-card {
-  width: 100%;
-  max-width: 780px;
-  padding: 36px;
-}
-
-.cfg-code-row {
-  margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
+.mc-footer-inner a { color: #6fe374; text-decoration: none; font-weight: 700; }
+.mc-footer-disclaimer { margin-top: 8px; font-size: 11px; color: #c2b2a4; }
+.cfg-card { width: 100%; max-width: 780px; padding: 36px; }
+.cfg-code-row { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 
 .cfg-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -327,25 +373,13 @@
 }
 
 @media (max-width: 900px) {
-  .split {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .split.reverse .showcase-media {
-    order: 0;
-  }
-  .section-rail,
-  .nav-links {
-    display: none;
-  }
+  .split { grid-template-columns: 1fr; gap: 28px; }
+  .split.reverse .showcase-media { order: 0; }
+  .bento-grid { grid-template-columns: repeat(2, 1fr); }
+  .section-rail, .nav-links { display: none; }
 }
 
 @media (max-width: 560px) {
-  .hero-metrics {
-    grid-template-columns: 1fr;
-  }
-  .studio-tag,
-  .nav-github {
-    display: none;
-  }
+  .hero-metrics, .bento-grid { grid-template-columns: 1fr; }
+  .studio-tag, .nav-github { display: none; }
 }
